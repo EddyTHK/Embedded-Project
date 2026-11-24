@@ -1,0 +1,43 @@
+# BARR-C:2018 layout for app_program/ (see docs/BARR_C_COMPLIANCE.md).
+# Rules: 1.2.a 80 columns, 1.3 braces (Allman, always), 3.1 spaces,
+# 3.2 alignment, 3.4 four-space indents, 3.5 no tabs.
+Language: Cpp
+BasedOnStyle: LLVM
+ColumnLimit: 80
+IndentWidth: 4
+ContinuationIndentWidth: 4
+UseTab: Never
+BreakBeforeBraces: Allman
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+IndentCaseLabels: true
+PointerAlignment: Middle
+SpaceBeforeParens: Custom
+SpaceBeforeParensOptions:
+  AfterControlStatements: true
+  AfterFunctionDefinitionName: true
+  AfterFunctionDeclarationName: false
+  AfterIfMacros: true
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveMacros: Consecutive
+AlignConsecutiveBitFields: Consecutive
+AlignTrailingComments: true
+AlignAfterOpenBracket: Align
+AlwaysBreakAfterReturnType: AllDefinitions
+BinPackParameters: true
+SortIncludes: Never
+ReflowComments: true
+BreakStringLiterals: true
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 1
+IndentPPDirectives: None
+SpacesBeforeTrailingComments: 1
+Cpp11BracedListStyle: false
+InsertNewlineAtEOF: true
+LineEnding: LF
