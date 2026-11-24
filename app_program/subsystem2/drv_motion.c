@@ -10,56 +10,60 @@
 
 /* Logical wheel -> physical pins (wiring options in car_config.h). */
 #if CAR_SWAP_MOTORS
-#define MOT_L_A  CAR_PIN_MOTOR_R_A
-#define MOT_L_B  CAR_PIN_MOTOR_R_B
-#define MOT_R_A  CAR_PIN_MOTOR_L_A
-#define MOT_R_B  CAR_PIN_MOTOR_L_B
+#define MOT_L_A CAR_PIN_MOTOR_R_A
+#define MOT_L_B CAR_PIN_MOTOR_R_B
+#define MOT_R_A CAR_PIN_MOTOR_L_A
+#define MOT_R_B CAR_PIN_MOTOR_L_B
 #else
-#define MOT_L_A  CAR_PIN_MOTOR_L_A
-#define MOT_L_B  CAR_PIN_MOTOR_L_B
-#define MOT_R_A  CAR_PIN_MOTOR_R_A
-#define MOT_R_B  CAR_PIN_MOTOR_R_B
+#define MOT_L_A CAR_PIN_MOTOR_L_A
+#define MOT_L_B CAR_PIN_MOTOR_L_B
+#define MOT_R_A CAR_PIN_MOTOR_R_A
+#define MOT_R_B CAR_PIN_MOTOR_R_B
 #endif
 
 #if CAR_SWAP_ENCODERS
-#define ENC_L_A  CAR_PIN_ENC_R_A
-#define ENC_L_B  CAR_PIN_ENC_R_B
-#define ENC_R_A  CAR_PIN_ENC_L_A
-#define ENC_R_B  CAR_PIN_ENC_L_B
+#define ENC_L_A CAR_PIN_ENC_R_A
+#define ENC_L_B CAR_PIN_ENC_R_B
+#define ENC_R_A CAR_PIN_ENC_L_A
+#define ENC_R_B CAR_PIN_ENC_L_B
 #else
-#define ENC_L_A  CAR_PIN_ENC_L_A
-#define ENC_L_B  CAR_PIN_ENC_L_B
-#define ENC_R_A  CAR_PIN_ENC_R_A
-#define ENC_R_B  CAR_PIN_ENC_R_B
+#define ENC_L_A CAR_PIN_ENC_L_A
+#define ENC_L_B CAR_PIN_ENC_L_B
+#define ENC_R_A CAR_PIN_ENC_R_A
+#define ENC_R_B CAR_PIN_ENC_R_B
 #endif
 
-static quad_t        g_quad_l;
-static quad_t        g_quad_r;
+static quad_t g_quad_l;
+static quad_t g_quad_r;
 
 /* ---------------- Encoder ISR (shared GPIO dispatcher) ------------------ */
 static uint8_t
 read_ab (uint32_t pin_a, uint32_t pin_b)
 {
-    uint32_t in = hal_gpio_get_all();
+    uint32_t in_val = hal_gpio_get_all();
 
-    return (uint8_t)((((in >> pin_a) & 1U) << 1U) | ((in >> pin_b) & 1U));
+    /* Cast: two 1-bit values form 0..3, fits uint8_t. */
+    return (uint8_t)((((in_val >> pin_a) & 1U) << 1U) |
+                     ((in_val >> pin_b) & 1U));
 }
 
 static void
 enc_isr (uint32_t pin, uint32_t edges, uint32_t now_us)
 {
+    /* Cast: result deliberately unused. */
     (void)edges;
+    /* Cast: result deliberately unused. */
     (void)now_us;
 
-    if ((pin == ENC_L_A) || (pin == ENC_L_B))
+    if ((ENC_L_A == pin) || (ENC_L_B == pin))
     {
-        int32_t d = quad_step(&g_quad_l, read_ab(ENC_L_A, ENC_L_B));
-        g_enc_l += CAR_ENC_L_INVERT ? -d : d;
+        int32_t d_val = quad_step(&g_quad_l, read_ab(ENC_L_A, ENC_L_B));
+        g_enc_l += CAR_ENC_L_INVERT ? -d_val : d_val;
     }
     else
     {
-        int32_t d = quad_step(&g_quad_r, read_ab(ENC_R_A, ENC_R_B));
-        g_enc_r += CAR_ENC_R_INVERT ? -d : d;
+        int32_t d_val = quad_step(&g_quad_r, read_ab(ENC_R_A, ENC_R_B));
+        g_enc_r += CAR_ENC_R_INVERT ? -d_val : d_val;
     }
 }
 
@@ -70,16 +74,20 @@ drive_one (uint32_t pin_a, uint32_t pin_b, int32_t duty)
     if (duty > 0)
     {
         hal_pwm_set(pin_b, 0U);
+        /* Cast: duty > 0 here and the controller clamps it to CAR_PWM_TOP
+         * (12499). */
         hal_pwm_set(pin_a, (uint32_t)duty);
     }
     else if (duty < 0)
     {
         hal_pwm_set(pin_a, 0U);
+        /* Cast: duty < 0 here and is clamped to -CAR_PWM_TOP, so -duty is
+         * 1..12499. */
         hal_pwm_set(pin_b, (uint32_t)(-duty));
     }
     else
     {
-        hal_pwm_set(pin_a, 0U);          /* both low = brake */
+        hal_pwm_set(pin_a, 0U); /* both low = brake */
         hal_pwm_set(pin_b, 0U);
     }
 }
@@ -98,9 +106,10 @@ motion_encoder_errors (uint32_t * p_l, uint32_t * p_r)
     *p_r = g_quad_r.errors;
 }
 
-bool drv_motion_init(void)
+bool
+drv_motion_init (void)
 {
-    bool ok = true;
+    bool b_ok = true;
 
     /* Motors: 10 kHz PWM (datasheet max 20 kHz), all four inputs low. */
     hal_pwm_init(CAR_PIN_MOTOR_L_A, 1U, CAR_PWM_TOP);
@@ -115,10 +124,12 @@ bool drv_motion_init(void)
     hal_gpio_input(ENC_R_B, HAL_PULL_UP);
     quad_init(&g_quad_l, read_ab(ENC_L_A, ENC_L_B));
     quad_init(&g_quad_r, read_ab(ENC_R_A, ENC_R_B));
-    ok = ok && hal_gpio_irq_attach(ENC_L_A, HAL_EDGE_BOTH, enc_isr);
-    ok = ok && hal_gpio_irq_attach(ENC_L_B, HAL_EDGE_BOTH, enc_isr);
-    ok = ok && hal_gpio_irq_attach(ENC_R_A, HAL_EDGE_BOTH, enc_isr);
-    ok = ok && hal_gpio_irq_attach(ENC_R_B, HAL_EDGE_BOTH, enc_isr);
+    b_ok = b_ok && hal_gpio_irq_attach(ENC_L_A, HAL_EDGE_BOTH, enc_isr);
+    b_ok = b_ok && hal_gpio_irq_attach(ENC_L_B, HAL_EDGE_BOTH, enc_isr);
+    b_ok = b_ok && hal_gpio_irq_attach(ENC_R_A, HAL_EDGE_BOTH, enc_isr);
+    b_ok = b_ok && hal_gpio_irq_attach(ENC_R_B, HAL_EDGE_BOTH, enc_isr);
 
-    return (ok);
+    return (b_ok);
 }
+
+/*** end of file ***/

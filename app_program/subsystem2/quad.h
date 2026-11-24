@@ -14,12 +14,12 @@
 
 typedef struct
 {
-    uint8_t  prev;      /* last (A << 1) | B, 2 bits */
-    uint32_t errors;    /* invalid transitions since reset */
+    uint8_t  prev;   /* last (A << 1) | B, 2 bits */
+    uint32_t errors; /* invalid transitions since reset */
 } quad_t;
 
-void    quad_init(quad_t * p_q, uint8_t ab);
-int32_t quad_step(quad_t * p_q, uint8_t ab);
+void    quad_init(quad_t * p_q, uint8_t ab_val);
+int32_t quad_step(quad_t * p_q, uint8_t ab_val);
 
 #endif /* QUAD_H */
 

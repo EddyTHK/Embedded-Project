@@ -15,10 +15,10 @@
 
 typedef struct
 {
-    volatile int32_t  count;    /* signed x4 count, + = forward            */
-    volatile uint16_t errors;   /* illegal transitions (saturating)        */
-    uint8_t           state;    /* last A/B state, bit1 = A, bit0 = B      */
-    int8_t            sign;     /* +1 or -1: flips direction per wheel     */
+    volatile int32_t  count;  /* signed x4 count, + = forward            */
+    volatile uint16_t errors; /* illegal transitions (saturating)        */
+    uint8_t           state;  /* last A/B state, bit1 = A, bit0 = B      */
+    int8_t            sign;   /* +1 or -1: flips direction per wheel     */
 } motion_quad_t;
 
 void motion_quad_init(motion_quad_t * p_q, uint8_t ab_now, int8_t sign);
