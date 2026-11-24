@@ -1,5 +1,5 @@
 /* Host unit tests for the shared CR1 foundation.
- * Build/run:  make -C tests/host
+ * Build/run:  make -C testing/host
  * Runs on a PC (gcc), no hardware needed.  Exit code 0 = all passed.      */
 #include <stdio.h>
 #include <string.h>

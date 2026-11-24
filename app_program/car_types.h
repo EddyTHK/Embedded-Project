@@ -6,7 +6,7 @@
  * Rules applied throughout (Barr-C 2018 compatible):
  *  - Every field uses only the bits its valid range needs.  The range and
  *    width are stated next to each field and repeated in
- *    docs/recovered/CR1_DATA_REPRESENTATION.md.
+ *    docs/CR1_DATA_REPRESENTATION.md.
  *  - Bit-fields are declared only on unsigned 32-bit storage units, never on
  *    signed types, and their in-memory layout is never relied on outside one
  *    compiled image.  Anything that leaves the chip (MQTT) is serialised

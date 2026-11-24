@@ -2,7 +2,7 @@
  *   quad.c, motion_ctrl.c (against a simulated drivetrain), code39.c (real
  *   sample barcode widths), line_logic.c, terrain.c (simulated hump drive),
  *   obstacle_logic.c (synthetic scans), mission_fsm.c (scripted scenarios).
- * Build/run: make -C tests/host                                            */
+ * Build/run: make -C testing/host                                          */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
