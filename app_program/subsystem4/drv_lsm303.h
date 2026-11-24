@@ -10,7 +10,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-bool lsm303_init(void);                 /* false if the chip does not answer */
+bool lsm303_init(void); /* false if the chip does not answer */
 bool lsm303_read_accel(int16_t * p_x, int16_t * p_y, int16_t * p_z);
 bool lsm303_read_mag(int16_t * p_x, int16_t * p_y, int16_t * p_z);
 
