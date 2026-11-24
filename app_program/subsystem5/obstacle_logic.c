@@ -223,4 +223,6 @@ obs_profile (obs_cfg_t const * p_cfg, obs_sample_t const * p_s, uint32_t n,
     }
 }
 
+
+/*** a ***/
 /*** end of file ***/
