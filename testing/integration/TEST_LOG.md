@@ -96,3 +96,24 @@ is unchanged. This is software integration verification, not a physical car test
 Raw compiler transcripts and machine-specific build receipts are retained locally
 outside the repository. Reproduce with `verify_startup.py` and an installed C
 compiler; direct its `--output` to a local directory outside the repository.
+
+
+## Verification of main - 2026-11-24
+
+The 2026-10-29 results above were run in the recovery repository. Their evidence
+files (`logs/2026-10-29_template_migration/`, the hash inventories in `docs/`) and
+`verify_layout.py` were not carried into this repository, so INT-108 cannot be
+re-run here. The rows above are kept unchanged as history.
+
+This run is on `main` at `cd6d3c6` (all five buddies' Round 2 merged), plus the
+template line-ending restore. Host: Ubuntu, GCC 13 with ASan/UBSan. Firmware:
+Arm GCC 13.2, Pico SDK 2.2.0, `NET=lwip MQTT=1`.
+
+| Date | ID | Result | Evidence | Limits |
+|---|---|---|---|---|
+| 2026-11-24 | INT-101 | PASS | `make -C testing/host run`: test_foundation 48, test_car_logic 5 027, test_net_recovery 37, test_on_target 28 passed; barcode capture and both MQTT mapping tests PASS | Host simulation only |
+| 2026-11-24 | INT-102 | PASS | `verify_startup.py`: 27 start-up scenarios | Kernel/HAL test doubles, not target timing |
+| 2026-11-24 | INT-105 | PASS | Normal and `TEST=1` firmware link; normal `.uf2` sha256 starts `690d74d096d6a1d1`, identical to the reviewed `hopium2-barrc-cr1` build | No flashing or car run |
+| 2026-11-24 | INT-107 | PASS | `telem_decode.py --selftest` and `test_dashboard_barcode.py` | PC side only |
+
+No flashing, hardware access or car run was performed for these results.

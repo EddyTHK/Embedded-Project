@@ -1,6 +1,9 @@
 # BARR-C:2018 compliance
 
-- **Branch:** `hopium2-barrc-cr1`, based on `hopium2-tests` (`f133c87`).
+- **Code:** this repository's `app_program/`. The work was done and measured in the
+  team's earlier repository (`EddyTHK/Embedded-Systems-Project`) on branch
+  `hopium2-barrc-cr1`, whose files are identical to this repository's.
+  `f133c87` below is the commit before that work there (`hopium2-tests`).
 - **Scope:** `app_program/` only (89 files, 17 132 lines). The professor's
   template (`kernel/`, `lib/`, `device/`, `include/`) is not the team's
   code and was not changed.
@@ -11,9 +14,8 @@
 
 ## 1. What changed, and proof that behaviour did not
 
-The BARR-C work is the first commit on the branch, plus the cast comments
-in the third commit. Both change only how the code is written, never what
-it does.
+The BARR-C work was done in two steps: the layout and naming fixes, then the
+cast comments. Both change only how the code is written, never what it does.
 
 **Proof: the firmware is byte-identical.** The normal firmware
 (`NET=lwip MQTT=1`) built from this commit has the same `.uf2` as
@@ -22,8 +24,8 @@ it does.
 | Build | sha256 (first 16 hex digits) |
 |---|---|
 | `f133c87`, normal | `a6d595a383464af3` |
-| BARR-C commit, normal | `a6d595a383464af3` (identical) |
-| cast-comment commit vs the CR1 commit before it, normal and `TEST=1` | `690d74d096d6a1d1` / `a73237f7e07bc254` (both identical) |
+| after the layout and naming fixes, normal | `a6d595a383464af3` (identical) |
+| after the cast comments, compared with the code just before them, normal and `TEST=1` | `690d74d096d6a1d1` / `a73237f7e07bc254` (both identical) |
 
 The `TEST=1` image differs only because `TEST_CHECK` prints `__LINE__` in
 its failure messages, and reformatting moved line numbers. Every host test
@@ -33,7 +35,7 @@ passes before and after.
 |---|---|---|
 | 1.2.a | Lines at most 80 characters (`.clang-format` at the repo root) | 1 144 → 0 |
 | 1.3.a / 1.3.b | Braces on every body, each brace on its own line | 72 / 86 → 0 / 1 (*) |
-| 1.6.a | A `/* Cast: ... */` comment on every cast, saying why the value fits the target type (third commit: the 254 run-time casts, each checked by reading where its value comes from) | 827 → 0 |
+| 1.6.a | A `/* Cast: ... */` comment on every cast, saying why the value fits the target type (the 254 run-time casts, each checked by reading where its value comes from) | 827 → 0 |
 | 3.3.a | One statement per line | 19 → 0 |
 | 3.3.c | `/*** end of file ***/` comment | 17 → 0 |
 | 3.5.a / 3.6.a | No tabs, LF line endings | 42 / 2 → 0 |
@@ -95,7 +97,7 @@ meaningful names, 1.4 precedence, and 3.1/3.2 spacing and alignment
 
 ## 3. Reproduce
 
-The full output for this branch, with every finding by file and line, is
+The full output for this code, with every finding by file and line, is
 `testing/barrc/logs/2026-11-24_barrc_check.txt`.
 
 
@@ -106,7 +108,7 @@ python3 testing/barrc/barrc_check.py . build_make/build.log --details 400
 make -C testing/host run
 ```
 
-To confirm that the BARR-C commit is byte-identical, build `f133c87` and
-the BARR-C commit and compare `sha256sum build_make/*.uf2`.
+To repeat the byte-identical check, use the earlier repository: build `f133c87`
+and the BARR-C commit of `hopium2-barrc-cr1`, and compare `sha256sum build_make/*.uf2`.
 
 /*** end of file ***/

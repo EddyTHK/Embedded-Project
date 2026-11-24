@@ -1,12 +1,15 @@
 # Change Requirement 1 - Minimum-bit data representation
 
-- **Branch:** `hopium2-barrc-cr1`, based on `hopium2-tests` (`f133c87`).
+- **Code:** this repository's `app_program/`. The work was done and measured in the
+  team's earlier repository (`EddyTHK/Embedded-Systems-Project`) on branch
+  `hopium2-barrc-cr1`, whose files are identical to this repository's.
+  `f133c87` below is the commit before the CR1 fixes there (`hopium2-tests`).
 - **Firmware:** Pico W, `SMP=0`, `NET=lwip MQTT=1`.
 - **Tests:** `make -C testing/host run` (all pass, section 6).
 
 Most of CR1 was already met on `hopium2`. The previous review found five
 places where shared data or an MQTT payload was wider than needed
-(D1-D5). This branch fixes all five. Section 4 describes each fix, and
+(D1-D5). All five are fixed. Section 4 describes each fix, and
 section 7 lists what is still deliberately unpacked.
 
 ## 1. Compliance summary
@@ -161,7 +164,7 @@ the next field (tested, section 6).
 - Host test: field writes cannot spill into neighbours (`test_foundation`,
   status-word section, including a deliberately too-wide value).
 
-## 4. Changes on this branch
+## 4. Fixes made for CR1 (D1-D5)
 
 ### D1: obstacle scan result (obstacle task → mission task)
 
@@ -243,7 +246,7 @@ the next field (tested, section 6).
     `unpack_mapping()` functions.
   - The README topic table is updated.
 - **Compatibility:**
-  - The car and the dashboard on this branch must be used together.
+  - The car firmware and the dashboard in this repository must be used together.
   - An old dashboard's 4-byte text map is rejected, safely.
 
 ### D4: mission barcode FIFO
@@ -261,7 +264,7 @@ the next field (tested, section 6).
 
 ## 5. RAM, message size and timing (Week 13 comparison)
 
-All figures are from `testing/cr1/measure_cr1.sh` on this branch's firmware
+All figures are from `testing/cr1/measure_cr1.sh` on this firmware
 (`arm-none-eabi-gcc 13.2`, `-mcpu=cortex-m0plus -O2`). The full output is in
 `testing/cr1/logs/2026-11-24_cr1_measurements.txt`.
 
@@ -295,13 +298,13 @@ for (section 7).
 
 | Build | text | data | bss | Static RAM |
 |---|---|---|---|---|
-| `f133c87` (hopium2-tests, before this branch) | 393 392 | 128 | 84 600 | 84 728 B |
-| this branch | 393 908 | 128 | 83 576 | 83 704 B (-1 024) |
+| `f133c87` (`hopium2-tests`, before the fixes) | 393 392 | 128 | 84 600 | 84 728 B |
+| this repository | 393 908 | 128 | 83 576 | 83 704 B (-1 024) |
 
-The CR1 fixes on this branch save 1 024 B of RAM and add 516 B of flash
+The CR1 fixes save 1 024 B of RAM and add 516 B of flash
 (seqlock, packing and frame code). Symbol by symbol:
 
-| Symbol | `f133c87` (B) | this branch (B) |
+| Symbol | `f133c87` (B) | this repository (B) |
 |---|---|---|
 | `g_bc` → `g_bc_pos` + `g_bc_t_us` + `g_bc_level` | 1 536 | 1 040 |
 | `g_raw_pulses` | 1 024 | 512 |
@@ -391,7 +394,7 @@ interrupts.
 | Compiler, `-Wconversion -Wsign-conversion -Wsign-compare` | 0 warnings in `app_program/` |
 | On the car | **to be done:** barcode turns with a mapping sent from the dashboard, an obstacle bypass, and telemetry on the dashboard |
 
-The firmware image changes on this branch, which is expected because the
+The firmware image changed with these fixes, which is expected because the
 data layout changed. A car run is needed before merging.
 
 ## 7. Deliberate design decisions

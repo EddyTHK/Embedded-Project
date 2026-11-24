@@ -20,7 +20,7 @@
 # Keep the professor's SMP implementation intact; enabling SMP needs a separate port.
 SMP ?= 0
 ifeq ($(SMP),1)
-$(error CSC12 application currently requires SMP=0; see docs/TEMPLATE_MIGRATION.md)
+$(error CSC12 application currently requires SMP=0; see README.md, section Build)
 endif
 
 ifneq ($(SMP),0)
