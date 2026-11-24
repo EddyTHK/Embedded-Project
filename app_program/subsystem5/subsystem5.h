@@ -1,17 +1,12 @@
-/*
- *	subsystem5.h
- *	Subsystem 5 -- <name>.  Student ID: <student ID>.
- *
- *	EMPTY TEMPLATE.  Subsystems 1-4 show a complete example; copy their
- *	pattern.  Put here only what OTHER subsystems may use (object IDs,
- *	message formats, priorities); keep everything else LOCAL in the .c.
+/** @file subsystem5.h
+ * @brief Buddy 5 public lifecycle interface; see TEAM.md for transport
+ * ownership.
  */
-
 #ifndef SUBSYSTEM5_H
 #define SUBSYSTEM5_H
-
 #include "../app.h"
-
-#define S5_PRI_MAIN	20		/* priority band 20-21 (TEAM.md) */
-
-#endif /* SUBSYSTEM5_H */
+#include "obstacle_task.h"
+ER subsystem5_init(void);
+ER subsystem5_start(void);
+#include "subsystem5_test.h"
+#endif
