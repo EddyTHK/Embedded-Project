@@ -1,42 +1,60 @@
-/*
- *	subsystem3.c
- *	Subsystem 3 -- Consumer: creates its objects and starts its task.
- *
- *	APIs shown: tk_cre_mbx, tk_cre_mtx
+/** @file subsystem3.c
+ * @brief Buddy 3 lifecycle adapter for the professor template.
  */
-
 #include "subsystem3.h"
+#include "line_task.h"
 
-EXPORT ID		mbx_samples;	/* IF-01 */
-EXPORT ID		mtx_stats;	/* IF-04 */
-EXPORT APP_STATS	app_stats;
-
-EXPORT ER subsystem3_init(void)
+#if !APP_TEST
+static void
+subsystem3_entry (INT code, void * p_context)
 {
-	T_CMBX	cmbx = {0};
-	T_CMTX	cmtx = {0};
-
-	/* Mailbox: passes a POINTER to a message (zero copy).  The message
-	   memory must stay valid until the receiver is done with it, which
-	   is why subsystem 2 takes it from its memory pool. */
-	cmbx.mbxatr = TA_TFIFO | TA_MFIFO;	/* FIFO waiters, FIFO messages */
-	mbx_samples = tk_cre_mbx(&cmbx);
-	if (mbx_samples < E_OK) {
-		return mbx_samples;
-	}
-
-	/* Mutex: only one task at a time may touch app_stats.  TA_INHERIT
-	   (priority inheritance) avoids priority inversion: a low-priority
-	   holder is temporarily raised to the waiter's priority. */
-	cmtx.mtxatr = TA_INHERIT;
-	mtx_stats = tk_cre_mtx(&cmtx);
-	return (mtx_stats < E_OK) ? mtx_stats : E_OK;
+    app_wait_ready();
+    line_task(code, p_context);
 }
 
-EXPORT ER subsystem3_start(void)
+static void
+subsystem3_sampler_entry (INT code, void * p_context)
 {
-	/* Pinned to core 0 (TP_PRC1): opposite core to the producer */
-	ID tid = app_start_task(consumer_task, S3_PRI_CONSUMER, TP_PRC1,
-				"consumer_task");
-	return (tid < E_OK) ? tid : E_OK;
+    app_wait_ready();
+    barcode_sampler_task(code, p_context);
 }
+#endif
+
+ER
+subsystem3_init (void)
+{
+#if !APP_TEST
+    if (!line_init())
+    {
+        return (E_SYS);
+    }
+#endif
+    return (E_OK);
+}
+
+ER
+subsystem3_start (void)
+{
+#if !APP_TEST
+    if (APP_MODE_NORMAL == g_app_mode)
+    {
+        /* Cast: same object, pointer type adapted to the called API. */
+        ID id_val = app_start_task((FP)subsystem3_entry, CAR_PRI_LINE_BARCODE,
+                                   0U, "subsystem3");
+
+        if (id_val < E_OK)
+        {
+            return (id_val);
+        }
+        /* Starts the gated barcode clock and reports timing from task context.
+         */
+        /* Cast: same object, pointer type adapted to the called API. */
+        id_val = app_start_task((FP)subsystem3_sampler_entry,
+                                CAR_PRI_LINE_BARCODE, 0U, "subsystem3-bc");
+        return ((id_val < E_OK) ? id_val : E_OK);
+    }
+#endif
+    return (E_OK);
+}
+
+/*** end of file ***/
