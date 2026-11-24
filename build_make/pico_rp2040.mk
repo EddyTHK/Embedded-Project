@@ -16,7 +16,12 @@
 # by SIO CPUID and needs the same profile.
 ################################################################################
 
-SMP ?= 1
+# Recovered car shared words/IRQ ownership are qualified only for one core.
+# Keep the professor's SMP implementation intact; enabling SMP needs a separate port.
+SMP ?= 0
+ifeq ($(SMP),1)
+$(error CSC12 application currently requires SMP=0; see docs/TEMPLATE_MIGRATION.md)
+endif
 
 ifneq ($(SMP),0)
 ifneq ($(SMP),1)
@@ -176,7 +181,7 @@ ifeq ($(SMP),1)
 CFLAGS  += -DCNF_SMP=1
 ASFLAGS += -DCNF_SMP=1
 endif
-CFLAGS  += -DAPP_TEST=$(TEST)
+CFLAGS  += -DAPP_TEST=$(TEST) -DCYW43_TASK_PRIORITY=18
 CFLAGS  += -DTM_CONSOLE_UART=$(CRASH_REPORT)
 ifeq ($(CRASH_REPORT),0)
 CFLAGS  += -DBOARD_UART0_FREE=1
@@ -443,9 +448,10 @@ mtkernel_3/cyw43/cyw43_lwip.o: $(CYW43_DRIVER_PATH)/src/cyw43_lwip.c
 ifeq ($(MQTT),1)
 
 MQTT_CORE_OBJS := ./mtkernel_3/lwip/apps/mqtt/mqtt.o
-MQTT_PORT_OBJS := ./mtkernel_3/lib/liblwip/sysdepend/pico_rp2040/mqtt_utk.o
+# The application MQTT client is discovered in subsystem1; no template demo client.
+MQTT_PORT_OBJS :=
 
-CFLAGS += -DTM_MQTT=1
+CFLAGS += -DTM_MQTT=1 -DTM_WIFI_MQTT=1
 
 OBJS += $(MQTT_CORE_OBJS) $(MQTT_PORT_OBJS)
 C_DEPS += $(MQTT_CORE_OBJS:.o=.d) $(MQTT_PORT_OBJS:.o=.d)

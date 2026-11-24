@@ -1,0 +1,9 @@
+test_foundation
+test_car_logic
+test_barcode_capture
+test_mqtt_barcode
+test_mqtt_mapping_transport
+test_net_recovery
+test_on_target
+*.exe
+*.dSYM/

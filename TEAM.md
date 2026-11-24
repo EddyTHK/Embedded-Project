@@ -1,193 +1,139 @@
-# Team and subsystems
+# CSC12 team ownership and integration
 
-The tables are pre-filled with the **example** in `app_program/` (marked
-*example*). Replace those rows with your own as you replace the example code.
+This records the reorganised recovered implementation. Student names/IDs and
+final team approval of interfaces, priorities and calibration remain to be filled
+in by their owners. Folder migration is authorised by the user's refactor request;
+it does not establish physical verification or new mission requirements.
 
-Fill this in at the start of the project and keep it up to date. It is the
-single place that says **who owns what**, so that five people can work in
-one firmware image without clashing over pins, priorities, or kernel objects.
+## 1. Subsystems
 
-A **subsystem** is one student's part of the product, with its own folder.
-It may contain several tasks and own several peripherals (see section 3).
-
-Rule: **only the owner edits a subsystem's folders.** To change another
-subsystem, ask its owner or open a pull request for them to review.
-
-## 1. Members and subsystems
-
-| # | Subsystem (what it does) | Student ID | GitHub username | Code | Tests |
-|---|---|---|---|---|---|
-| 1 | *example:* LED heartbeat on GP19 | | | `app_program/subsystem1/` | `testing/subsystem1/` |
-| 2 | *example:* Producer: makes a sample every 300 ms | | | `app_program/subsystem2/` | `testing/subsystem2/` |
-| 3 | *example:* Consumer: collects samples into statistics | | | `app_program/subsystem3/` | `testing/subsystem3/` |
-| 4 | *example:* Monitor: prints reports, pauses the LED | | | `app_program/subsystem4/` | `testing/subsystem4/` |
-| 5 | | | | `app_program/subsystem5/` | `testing/subsystem5/` |
-
-Shared files (`app_program/app_main.c`, `app_program/app.h`, this file)
-are changed only by agreement of the team. The exception is claiming an empty
-row in this file (a pin, a peripheral, an interface ID), which anyone may do
-(section 2).
-
-## 2. Pins
-
-One owner per pin. Claim a pin here **before** you wire or code it.
-
-**Why:** two subsystems using the same pin is one of the most common and
-hardest-to-find mistakes in a team project. The code builds without any
-error, but the hardware misbehaves. Each subsystem can pass its own tests
-and then fail once they are combined, and two outputs driving the same pin
-against each other can damage it. Writing the claim down first means a clash
-is spotted when someone edits this table, not hours later on the bench.
-
-**No instructor check needed.** The team keeps this table itself. You do not
-need the instructor, or the rest of the team, to check or approve a claim:
-if the row is empty, fill it in and commit. If two people claim the same
-pin, they agree between themselves who moves. Only the *reserved* rows are
-fixed.
-
-| Pin | Owner | Used for |
-|---|---|---|
-| GP23, GP24, GP25, GP29 | *reserved* | Pico W radio |
-| GP0 | | (taken whenever the team builds with `CRASH_REPORT=1`) |
-| GP1 | | (taken whenever the team builds with `CRASH_REPORT=1`) |
-| GP2 | | |
-| GP3 | | |
-| GP4 | | |
-| GP5 | | |
-| GP6 | | |
-| GP7 | | |
-| GP8 | | |
-| GP9 | | |
-| GP10 | | |
-| GP11 | | |
-| GP12 | | |
-| GP13 | | |
-| GP14 | | |
-| GP15 | | |
-| GP16 | | |
-| GP17 | | |
-| GP18 | | |
-| GP19 | *example:* S1 | external LED (LED + 330 Ω to GND) |
-| GP20 | | |
-| GP21 | | |
-| GP22 | | |
-| GP26 | | (ADC0 capable) |
-| GP27 | | (ADC1 capable) |
-| GP28 | | (ADC2 capable) |
-
-## 3. Peripherals
-
-**Subsystems, tasks and peripherals are three different things:**
-
-| Term | What it is | Example |
-|---|---|---|
-| **Subsystem** | one student's part of the product, one folder | "environment sensing", "motor control", "user interface" |
-| **Task** | one thread of execution. A subsystem may have **as many tasks as it needs** | a sampling task and a filtering task, both in "environment sensing" |
-| **Peripheral** | one hardware block on the RP2040 | I2C0, UART1, the ADC |
-
-A driver is **not** a subsystem. It is code *inside* the subsystem that
-needs that hardware: the "environment sensing" subsystem contains the I2C
-sensor code, and owns I2C0. Write it as `drv_<name>.c` / `drv_<name>.h` in
-that subsystem's folder, never under `device/`, and call it only from the
-peripheral's owning task. The kernel's own drivers in `device/` (serial,
-I2C, ADC) may be used instead; switching one on in `config/config_device.h`
-changes shared configuration, so record it in the table below first.
-
-**The rule: each peripheral is driven by exactly one task, its *owning
-task*.** That task can be in any subsystem, and one subsystem may own
-several peripherals (one owning task each, or one task owning all of them).
-Every other task, in the same subsystem or another one, asks the owning task
-through a kernel object (section 5) and never touches that peripheral itself.
-
-*Why:* this port runs tasks on both cores at the same time. If two tasks
-drive the same I2C or UART block at once, their transfers get mixed up, and
-the drivers have no locking to stop it.
-
-| Peripheral | Owner subsystem | Owning task | Pins |
+| Buddy | Responsibility | Code | Test records |
 |---|---|---|---|
-| UART1 | | | |
-| I2C0 | | | |
-| I2C1 | | | |
-| SPI0 | | | |
-| SPI1 | | | |
-| ADC | | | GP26–GP28 |
-| PWM slices (list) | | | |
-| WiFi radio, TCP/IP, MQTT | *kernel* | `cyw43_utk_task` (built in) | GP23–25, GP29 |
+| 1 | Wi-Fi/MQTT application, commands, telemetry, heartbeat, recovery | `app_program/subsystem1` | `testing/subsystem1` |
+| 2 | Motor PWM/direction, encoder ISR, motion control and bench diagnostics | `app_program/subsystem2` | `testing/subsystem2` |
+| 3 | IR calibration/line logic, barcode capture/decoding, navigation events | `app_program/subsystem3` | `testing/subsystem3` |
+| 4 | I2C0/LSM303DLHC, terrain/hump/heading and lift sensing | `app_program/subsystem4` | `testing/subsystem4` |
+| 5 | Servo/ultrasonic acquisition, profiles and scan coordination | `app_program/subsystem5` | `testing/subsystem5` |
+| Shared | Mission arbitration and lifecycle, types, GPIO dispatcher | `app_program/*.c`, `app.h` | `testing/integration`, `testing/system` |
 
-### WiFi and MQTT are special
+Buddy 2 exclusively owns motor actuation. Other owners send copied motion
+requests through the agreed recovered message format. Subsystem public lifecycle
+headers are `subsystemN.h`; functional transport types are shared in
+`car_types.h`, `car_status.h` and `car_ipc.h`. These existing formats are preserved
+for this refactor, not newly approved as the team's final interfaces.
 
-The radio and the network stack belong to the kernel's built-in WiFi service
-task, `cyw43_utk_task` (`lib/libwifi/sysdepend/pico_rp2040/`). **No student
-task may call `cyw43_...`, lwIP or MQTT functions, not even from a
-"WiFi subsystem".** The calls are not safe from any other task, on either core.
+The professor's final clarification replaces IMU collision detection with a
+stop when the robot is lifted AND inverted, regardless of pickup speed.
+During OPERATIONAL, Buddy 4 compares its separately filtered raw acceleration
+vector with the calibrated upright gravity direction. A cosine <= -0.5
+(at least 120 degrees from upright) for three consecutive valid samples
+triggers the stop. Raw and filtered magnitudes must be 0.7-1.3 g; invalid
+samples reset confirmation and large jolts are not fed into this filter.
+Normal upright hump tilt, wheel acceleration and level pickup speed are not
+stop conditions. Hump measurement and encoder compensation remain separate.
 
-What students *can* do:
+The shared FAULT_LIFT bit and TERRAIN_EVT_LIFT message retain their existing
+format. Mission enters FAULT, and Buddy 2 independently checks the same bit
+in its 10 ms motor loop, latching an emergency stop even if queues are full.
+GP20 deliberate fault clear releases the latch. Handling before START does
+not pre-latch the stop; starting while inverted is detected after filtering.
+The filter and confirmation add latency: 60 ms is the nominal confirmation
+window, not a total physical stop-time guarantee. Calibrate flat and still
+at boot/start. Physical course and inversion checks remain required; an
+accelerometer alone cannot verify wheel contact or detect a slow level lift.
 
-- **Read the connection state** from any task, which is always safe:
-  ```c
-  #include "cyw43_utk.h"
-  T_CYW43_UTK_STATUS st;
-  cyw43_utk_get_status(&st);   /* st.ready, st.link_status, st.ip_addr, ... */
-  ```
-- **Send or receive data over the network** by adding code that *runs
-  inside the service task*. The MQTT client is in
-  `lib/liblwip/sysdepend/pico_rp2040/mqtt_utk.c`. It publishes a heartbeat
-  today. A "cloud / reporting" subsystem would add a kernel object
-  (e.g. a message buffer) that application tasks fill. The MQTT code then
-  reads it with `TMO_POL` (never blocking) and publishes it.
-  Because this changes shared library code, **agree it with the team and
-  the instructor first**, and record it as an interface in section 5.
-  It needs the `NET=lwip MQTT=1` build (README section 3).
+## 2. GPIO assignments carried over from recovered source
 
-## 4. Task priorities
+These are software assignments, not confirmation of current physical wiring.
 
-1 is the highest. 1–4 are used by the kernel (USB console 3, WiFi 4). Each subsystem gets its own band by default;
-change it only by team agreement. Write down every task you create.
-
-| Subsystem | Priority band | Tasks (name – priority – core) |
+| Pins | Owner | Function / caveat |
 |---|---|---|
-| 1 | 12–13 | *example:* led_task – 12 – any |
-| 2 | 14–15 | *example:* producer_task – 14 – core 1 |
-| 3 | 16–17 | *example:* consumer_task – 16 – core 0 |
-| 4 | 18–19 | *example:* monitor_task – 18 – any |
-| 5 | 20–21 | |
+| 23,24,25,29 | Platform radio | Reserved by Pico W |
+| 8,9 and 10,11 | S2 | Physical motor channels, PWM4/PWM5; recovered `CAR_SWAP_MOTORS=1` |
+| 7,28 | S2 | Left encoder; GP28 VBAT-sense jumper must be checked |
+| 0,1 | S2 | Right encoder; USB-only console, no UART mirror/crash report |
+| 4 left, 2 right | S3 | Line IR DOUT, HIGH=black, straddle; mapping corrected from reported placement order, pending post-flash confirmation |
+| 27 | S3 | Barcode IR DOUT |
+| 16,17 | S4 | I2C0 SDA/SCL; I2C1 pin claiming disabled |
+| 26,6 | S5 | TRIG (GPIO only), ECHO; GP26 PWM would alias a motor slice |
+| 12 | S5 | Recovered servo selection; physical port still unverified |
+| 20,21 | Shared controller | Start/pause/clear and emergency-stop buttons; boot diagnostics differ |
+| 3 | Reserved application assignment | Recovered LED assignment retained in pin table; professor boot does not drive it |
+| 18,22 | Reserved application assignments | NeoPixel/buzzer not driven by this migration |
 
-Core: `TP_PRC1` = core 0, `TP_PRC2` = core 1, or "any".
+GP12 servo conflicts with an earlier GP15 claim in old-repository documents.
+This refactor preserves GP12 and records the discrepancy rather than changing
+wiring assumptions. The recovered 65 mm wheel/120 mm track/1400 counts-per-rev
+values remain unvalidated; do not treat them as calibration.
 
-## 5. Interfaces between subsystems
+## 3. Peripheral ownership
 
-Every arrow between two subsystems is listed here. The **provider** creates
-the kernel object and publishes its ID in its own `subsystemN.h`; the **user** only
-sends to it or waits on it. Agree on the data format before coding.
+| Resource | Runtime owner | Requests / sharing |
+|---|---|---|
+| Motor PWM4/5 | S2 motion task through `drv_motion` | Other tasks never call motor outputs |
+| Encoder edges | S2 callbacks in shared GPIO dispatcher | Aligned count snapshots; single-core only |
+| GPIO IRQ13 dispatcher | Shared `drv_gpio` | S2 encoders, S3 barcode and S5 echo register per-pin callbacks |
+| I2C0 | S4 IMU task through `drv_lsm303` | Initial task may probe before tasks; sensor bench runs with owner tasks stopped |
+| Servo PWM6 and ultrasonic GPIO | S5 obstacle task through `drv_obstacle` | Initialization before tasks; sensor bench alone may ping |
+| CYW43 + lwIP + MQTT | Professor radio service task | S1 telemetry producer uses bounded frame ring and callbacks; no independent network task |
+| USB CDC | Professor service task | Application uses `tm_printf` |
 
-| ID | From → To | Mechanism | Object ID name | Data / meaning | Agreed by |
-|---|---|---|---|---|---|
-| IF-01 | S2 → S3 | mailbox (owned by S3) | `mbx_samples` | `SAMPLE_MSG` in `subsystem2.h` | *example* |
-| IF-02 | S3 → S2 | semaphore + fixed memory pool (owned by S2) | `sem_slots`, `mpf_samples` | receiver returns the block, then 1 slot | *example* |
-| IF-03 | S3 → S4 | message buffer + event flag (owned by S4) | `mbf_summary`, `flg_events` | text line ≤ `S4_SUMMARY_MAX` bytes, then `FLG_BATCH` | *example* |
-| IF-04 | S4 → S3 | shared data under a mutex (owned by S3) | `app_stats`, `mtx_stats` | `APP_STATS`, read only while locked | *example* |
-| IF-05 | S4 → S1 | task control | `tid_led` | `tk_sus_tsk` / `tk_rsm_tsk` / `tk_chg_pri` | *example* |
-| IF-06 | | | | | |
+Application drivers remain in owning subsystem folders. The genuinely shared
+register-level GPIO/PWM/timer adapter is at the application root, not `device/`.
+Only S2 uses it for DC drive motors. No new application driver is added to the
+professor device tree.
 
-Each interface is tested by at least one integration test
-(`testing/integration/TEST_LOG.md`).
+## 4. Tasks and provisional timing
 
-## 6. Kernel object budget
+Lower numeric priority is higher. Initial task priority 1 and USB service
+priority 3 are supplied by the template. Application priorities are moved out of
+the template service bands while retaining recovered control ordering.
 
-Limits are set in `config/config.h`. If the team needs more, raise the
-limit there. The numbers below are the example's usage.
+| Task | Priority | Requested period / behaviour | Stack budget |
+|---|---|---|---|
+| S2 motion | 10 | 10 ms | 3072 B |
+| S3 line/barcode | 11 | 5 ms | 3072 B |
+| S5 monitor/scanner | 12 | 60 ms monitor; blocking scan/settle sequence | 3072 B |
+| Mission | 13 | Existing event/state loop | 3072 B |
+| S4 IMU | 14 | 20 ms | 3072 B |
+| Radio platform service | 18 | Template 2 ms poll, lwIP timers and MQTT | Template 6/8 KiB |
+| S1 telemetry | 20 | 100 ms telemetry, 1 s heartbeat | 3072 B |
 
-| Object | Limit | S1 | S2 | S3 | S4 | S5 |
-|---|---|---|---|---|---|---|
-| Task | 32 | 1 | 1 | 1 | 1 | |
-| Semaphore | 16 | | 1 | | | |
-| Event flag | 16 | | | | 1 | |
-| Mailbox | 12 | | | 1 | | |
-| Mutex | 12 | | | 1 | | |
-| Message buffer | 12 | | | | 1 | |
-| Fixed memory pool | 12 | | 1 | | | |
-| Variable memory pool | 12 | | | | | |
-| Cyclic handler | 12 | 1 | | | | |
-| Alarm handler | 12 | | | | 1 | |
+Kernel tick is 1 ms, preserving the recovered timing assumptions. Application
+configuration reserves priority 15 for the original obstacle-handler role, but
+there is no separate handler task: one S5 task owns scanning and monitoring.
+No target WCET, jitter, stack high-water or emergency-stop deadline is verified.
+The shared-data implementation explicitly rejects SMP; this is not an SMP port.
 
-(The kernel's USB and WiFi service tasks also use a few of these.)
+## 5. Queues and shared data
+
+| ID | Owner creates in init | Sender -> receiver | Payload / overflow |
+|---|---|---|---|
+| IF-01 `g_motion_q` | S2 | Mission -> motion | 4 B copied request, depth 16; nonblocking drop counted |
+| IF-02 `g_scan_q` | S5 | Mission -> scanner | 4 B copied scan request, depth 4; nonblocking drop counted |
+| IF-03 `g_mission_q` | Mission | S1/S2/S3/S4/S5 -> mission | 4 B tagged copied event, depth 32; nonblocking drop counted |
+| IF-04 telemetry ring | S1 static storage | S1 producer -> radio service | Fixed bounded frames; overwrite oldest |
+| IF-05 shared words | Declared in `car_status` | Owner writers -> snapshots | Packed word updates use recovered single-core DI/EI helpers |
+| IF-06 scan profile | S5 | S5 -> mission | Shared profile written before event; lifetime/race design still requires review |
+
+There are no pointer mailboxes or template demonstration producer/consumer
+objects in the migrated application. Their removal is coordinated by replacing
+all five demonstration subsystems together.
+
+## 6. Startup, diagnostics and tests
+
+`usermain`: shared HAL/buttons -> select diagnostic mode -> all S1..S5 init ->
+mission init -> all S1..S5 start -> mission start -> release startup gate.
+Hardware/queue/task-start failures keep the gate closed and invoke S2's zero-duty
+stop API. Missing IMU retains the recovered retry policy. This is startup
+containment, not a new runtime emergency-stop implementation.
+
+Recovered boot diagnostics remain: GP21 sensor-only; GP20 lifted-wheel motor
+test at 35 percent duty; both buttons 500 mm closed-loop diagnostic. Motor mode
+does not start the normal mission task and therefore does not establish the
+normal GP21 stop path. Hardware tests need their own reviewed stop procedure.
+
+`TEST=1` creates queues, skips application hardware initialization and starts no
+application tasks. Pure on-target checks are provided for S1..S5; none has been
+executed on hardware. Host tests and startup fault injection are documented in
+`testing/integration/TEST_LOG.md`.

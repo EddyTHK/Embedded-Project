@@ -1,0 +1,110 @@
+# CR1 measurements - 2026-11-24
+# commit: hopium2-barrc-cr1 (f133c87 + BARR-C + CR1 D1-D5 + cast comments)
+# firmware: mtk3pico_smp0_usb_cdc_wifi_lwip_mqtt.elf
+# toolchain: arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009
+
+## 1. Whole-firmware memory (arm-none-eabi-size, after CR1)
+   text	   data	    bss	    dec	    hex	filename
+ 393908	    128	  83576	 477612	  749ac	build_make/mtk3pico_smp0_usb_cdc_wifi_lwip_mqtt.elf
+
+## 2. Application globals in the firmware (bytes, from the ELF symbol table)
+  g_map_data            3
+  g_barcode_map         4
+  g_distance_mm         4
+  g_enc_l               4
+  g_enc_r               4
+  g_line_word           4
+  g_motion_word         4
+  g_obstacle_word       4
+  g_scan_seq            4
+  g_steer_word          4
+  g_sys_status          4
+  g_terrain_word        4
+  g_quad_l              8
+  g_quad_r              8
+  g_scan_words         12
+  g_bc_level           16
+  g_last_profile       32
+  g_ctrl              180
+  g_terrain           388
+  g_bc_pos            512
+  g_bc_t_us           512
+  g_fsm               512
+  g_raw_pulses        512
+  g_ring              768
+  g_slots             800
+
+## 3. RAM for the CR1-affected data, compiled for the RP2040 (before vs after)
+### before
+  b_barcode_map         4
+  b_distance_mm         4
+  b_enc                 8
+  b_steer               8
+  b_motion             12
+  b_obstacle           16
+  b_terrain            20
+  b_line               24
+  b_last_profile       32
+  b_barcode_fifo       40
+  b_status             72
+  b_mbf_scan           80
+  b_mbf_motion        384
+  b_raw_pulses       1024
+  b_mbf_mission      1152
+  b_bc               1536
+  b_telem_ring       8320
+  TOTAL             12736
+### after
+  a_barcode_fifo       10
+  a_bc_level           16
+  a_scan_words         16
+  a_mbf_scan           32
+  a_shared_words       40
+  a_mbf_motion        128
+  a_mbf_mission       256
+  a_bc_pos            512
+  a_bc_t_us           512
+  a_raw_pulses        512
+  a_telem_ring        800
+  TOTAL              2834
+
+## 4. Message sizes (host test, same struct widths as the RP2040: int = 4 B)
+CR1 size comparison (host-computed; RP2040 int = 4 B, same as host)
+  item                           before    after
+  motion_cmd msg                     20        4
+  motion_status msg                  32        4
+  nav_event msg                      24        4
+  terrain_event msg                  20        4
+  obstacle_event msg                 12        4
+  avoidance_req msg                  16        4
+  command_event msg                  16        4
+  all 7 queue msgs                  140       28
+  shared status + faults             72        4
+  telemetry payload (MQTT)          239       21
+  heartbeat payload (MQTT)           41        9
+  command payload (MQTT)             14        3
+  telemetry airtime at 10 Hz: 2390 B/s -> 210 B/s
+
+## 5. Timing: firmware functions run instruction by instruction (Cortex-M0+ model)
+case                        instr   cycles us@125MHz masked_cyc  max_crit_us  result
+telem_encode_best            2280     3218     25.74          0        0.000  returned 21 bytes
+telem_encode_worst           3966     5362     42.90          0        0.000  returned 21 bytes
+heartbeat_encode_worst       1619     2201     17.61          0        0.000  returned 9 bytes
+command_decode                470      632      5.06          0        0.000  valid=1
+atomic_status_update           39       84      0.67         40        0.136  shared status word updated
+barcode_map_apply             132      164      1.31          0        0.000  applied=1
+telem_ring_push               173      276      2.21        225        1.800  frame queued
+obs_result_pack                69       99      0.79          0        0.000  scan result packed (3 words)
+obs_result_unpack              35       54      0.43          0        0.000  scan result unpacked
+obstacle_scan_result           58      101      0.81          0        0.000  consistent copy read
+
+### before: JSON telemetry with newlib-nano snprintf (same toolchain, same model)
+case                        instr   cycles us@125MHz masked_cyc  max_crit_us  result
+legacy_json_encode          20519    29816    238.53          0        0.000  returned 239 bytes
+
+## 6. Extra build check
+All app_program sources compiled for the RP2040 with the firmware flags plus
+-Wall -Wextra -Wconversion -Wsign-conversion -Wsign-compare (-fsyntax-only):
+0 warnings in app_program/.
+The normal firmware build (make NET=lwip MQTT=1) completed, so all 50
+_Static_assert width checks hold for the RP2040 ABI.

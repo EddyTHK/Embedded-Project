@@ -8,7 +8,9 @@ IMPORT void cyw43_utk_task(INT stacd, void *exinf);
 /* USB CDC drains at priority 3 on the same physical core.  Keep radio polling
  * below it so firmware download and the 2 ms poll cadence cannot overflow the
  * console ring, while remaining well above the qualification task. */
+#ifndef CYW43_TASK_PRIORITY
 #define CYW43_TASK_PRIORITY  4
+#endif
 #if TM_NET_LWIP
 /* lwIP's own call chains (tcp_input/dhcp/etharp) run on this same task and
  * go deeper than the bare radio poll loop did. */
