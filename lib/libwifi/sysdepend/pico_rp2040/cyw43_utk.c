@@ -17,7 +17,7 @@
 #include "lwip/netif.h"
 #include "wifi_secrets.h"
 #if TM_MQTT
-#include "mqtt_utk.h"
+#include "car_net.h"
 #endif
 #endif
 
@@ -173,6 +173,12 @@ static int32_t wifi_try_join(void)
     int32_t err;
 
     tm_printf((UB*)"wifi: joining \"%s\" ...\n", WIFI_SSID);
+    /* 2026-11-18: radio power saving OFF.  The default (PM2) lets the chip
+     * doze between beacons; with a phone hotspot that showed up as frames
+     * arriving in bursts with multi-second gaps.  The car's battery can
+     * afford the extra ~30-40 mA.                                       */
+    /* 2026-11-18: back to the default power saving (team: "fix to normal") */
+    /* (void)cyw43_wifi_pm(&cyw43_state, CYW43_NONE_PM); */
 
     err = cyw43_wifi_join(&cyw43_state,
                           strlen(WIFI_SSID), (const uint8_t*)WIFI_SSID,
@@ -275,7 +281,9 @@ void cyw43_utk_task(int32_t stacd, void *exinf)
 
 #if TM_NET_LWIP
     int32_t  prev_link_status = radio_status.link_status;
+#if !TM_MQTT
     uint64_t rejoin_at = 0;
+#endif
 #endif
 
     for(;;) {
@@ -303,10 +311,13 @@ void cyw43_utk_task(int32_t stacd, void *exinf)
             /* Negative == the association attempt is over and lost. Arm a
              * retry; a positive-but-not-UP status (JOIN/NOIP) is still making
              * progress, so leave it alone and let DHCP finish. */
+#if !TM_MQTT
             rejoin_at = (radio_status.link_status < 0)?
                         time_us_64() + WIFI_REJOIN_DELAY_US: 0;
+#endif
         }
 
+#if !TM_MQTT
         if(rejoin_at != 0 && time_us_64() >= rejoin_at) {
             rejoin_at = 0;
             if(radio_status.link_status < 0) {
@@ -318,6 +329,7 @@ void cyw43_utk_task(int32_t stacd, void *exinf)
                 prev_link_status = 0x7fffffff;
             }
         }
+#endif /* !TM_MQTT: application owns reconnect timing */
 #else
         was_scanning = radio_status.scan_active != 0;
         cyw43_thread_enter();
@@ -334,13 +346,8 @@ void cyw43_utk_task(int32_t stacd, void *exinf)
 #if TM_NET_LWIP
         sys_check_timeouts();
 #if TM_MQTT
-        /* mqtt_utk_start() is idempotent (see its own connecting/is_connected
-         * guard), so calling it on every poll iteration once the link is up
-         * is fine -- it only actually does anything on the first call, or
-         * again after connection_cb() schedules a retry. */
-        if(radio_status.link_status == CYW43_LINK_UP) {
-            mqtt_utk_start();
-        }
+        /* Application MQTT polling stays on this same radio/lwIP owner. */
+        car_net_poll((radio_status.link_status == CYW43_LINK_UP) ? 1U : 0U);
 #endif
 #endif
         (void)tk_dly_tsk(CYW43_POLL_MS);
@@ -354,3 +361,16 @@ void cyw43_utk_get_status(T_CYW43_UTK_STATUS *status)
     *status = radio_status;
     mp_memory_barrir();
 }
+
+#if TM_MQTT
+/* Called only by car_net_poll on this service task, outside the bus lock. */
+int32_t cyw43_utk_join_again(void)
+{
+    int32_t result;
+
+    cyw43_thread_enter();
+    result = wifi_try_join();
+    cyw43_thread_exit();
+    return result;
+}
+#endif

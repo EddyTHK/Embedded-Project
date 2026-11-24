@@ -20,7 +20,7 @@ RM := rm -rf
 # the default goal and quietly leave the image stale.
 .DEFAULT_GOAL := all
 
-INCPATH = -I"../include" -I"../config" -I"../kernel/knlinc"
+INCPATH = -I"../app_program" -I"../app_program/subsystem1" -I"../app_program/subsystem2" -I"../app_program/subsystem3" -I"../app_program/subsystem4" -I"../app_program/subsystem5" -I"../include" -I"../config" -I"../kernel/knlinc"
 
 -include sources.mk
 

@@ -38,6 +38,9 @@
 #define LWIP_NO_CTYPE_H             1
 
 #define MEM_LIBC_MALLOC             0
+/* 2026-11-18: MQTT send buffer 256 -> 1024 bytes (default held ~4 frames,
+ * so any Wi-Fi stall over ~0.4 s made publishes fail).                  */
+#define MQTT_OUTPUT_RINGBUF_SIZE    1024
 #define MEM_ALIGNMENT               4
 #define MEM_SIZE                    (16 * 1024)
 

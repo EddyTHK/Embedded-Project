@@ -1,0 +1,1 @@
+/* No hardware access in host startup tests. */
