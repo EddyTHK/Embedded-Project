@@ -1,45 +1,57 @@
-/*
- *	subsystem2.c
- *	Subsystem 2 -- Producer: creates its objects and starts its task.
- *
- *	APIs shown: tk_cre_sem, tk_cre_mpf
+/** @file subsystem2.c
+ * @brief Buddy 2 lifecycle adapter for the professor template.
  */
-
 #include "subsystem2.h"
+#include "motion_task.h"
 
-EXPORT ID	sem_slots;	/* IF-02, see subsystem2.h */
-EXPORT ID	mpf_samples;
+ID g_motion_q = 0;
 
-EXPORT ER subsystem2_init(void)
+#if !APP_TEST
+static void
+subsystem2_entry (INT code, void * p_context)
 {
-	T_CSEM	csem = {0};
-	T_CMPF	cmpf = {0};
+    app_wait_ready();
+    motion_task(code, p_context);
+}
+#endif
 
-	/* Semaphore: a counter of free "slots".  The producer takes one
-	   (tk_wai_sem) before each sample; the consumer gives one back
-	   (tk_sig_sem).  It never exceeds the number of memory blocks, so
-	   the producer can never run out of memory. */
-	csem.sematr  = TA_TFIFO;	/* waiting tasks queue in FIFO order */
-	csem.isemcnt = S2_POOL_COUNT;	/* initial count */
-	csem.maxsem  = S2_POOL_COUNT;	/* maximum count */
-	sem_slots = tk_cre_sem(&csem);
-	if (sem_slots < E_OK) {
-		return sem_slots;
-	}
-
-	/* Fixed-size memory pool: S2_POOL_COUNT blocks, each exactly one
-	   SAMPLE_MSG.  Faster and more predictable than malloc(). */
-	cmpf.mpfatr = TA_TFIFO | TA_RNG3;
-	cmpf.mpfcnt = S2_POOL_COUNT;		/* number of blocks */
-	cmpf.blfsz  = sizeof(SAMPLE_MSG);	/* size of one block */
-	mpf_samples = tk_cre_mpf(&cmpf);
-	return (mpf_samples < E_OK) ? mpf_samples : E_OK;
+ER
+subsystem2_init (void)
+{
+    ER result;
+    result = app_create_queue(&g_motion_q, CAR_Q_DEPTH_MSGS);
+    if (result < E_OK)
+    {
+        return (result);
+    }
+#if !APP_TEST
+    if (!motion_init())
+    {
+        return (E_SYS);
+    }
+#endif
+    return (E_OK);
 }
 
-EXPORT ER subsystem2_start(void)
+ER
+subsystem2_start (void)
 {
-	/* Pinned to core 1 (TP_PRC2): samples cross to subsystem 3 on core 0 */
-	ID tid = app_start_task(producer_task, S2_PRI_PRODUCER, TP_PRC2,
-				"producer_task");
-	return (tid < E_OK) ? tid : E_OK;
+#if !APP_TEST
+    if ((APP_MODE_NORMAL == g_app_mode) || (APP_MODE_STRAIGHT == g_app_mode))
+    {
+        /* Cast: same object, pointer type adapted to the called API. */
+        ID id_val = app_start_task((FP)subsystem2_entry, CAR_PRI_MOTION, 0U,
+                                   "subsystem2");
+        return ((id_val < E_OK) ? id_val : E_OK);
+    }
+#endif
+    return (E_OK);
 }
+
+void
+subsystem2_stop (void)
+{
+    motion_raw_drive(0, 0);
+}
+
+/*** end of file ***/

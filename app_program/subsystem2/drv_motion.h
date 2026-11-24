@@ -1,5 +1,6 @@
 /** @file drv_motion.h
- * @brief Motor and quadrature hardware interface; only Buddy 2 may drive motors.
+ * @brief Motor and quadrature hardware interface; only Buddy 2 may drive
+ * motors.
  */
 #ifndef DRV_MOTION_H
 #define DRV_MOTION_H
