@@ -16,7 +16,7 @@ app_mission_init (void)
 
 #if !APP_TEST
 static void
-mission_entry (INT code, void * p_context)
+mission_entry_task (INT code, void * p_context)
 {
     app_wait_ready();
     mission_task(code, p_context);
@@ -30,8 +30,8 @@ app_mission_start (void)
     if (APP_MODE_NORMAL == g_app_mode)
     {
         /* Cast: same object, pointer type adapted to the called API. */
-        ID id_val =
-            app_start_task((FP)mission_entry, CAR_PRI_MISSION, 0U, "mission");
+        ID id_val = app_start_task((FP)mission_entry_task, CAR_PRI_MISSION,
+                                   0U, "mission");
         return ((id_val < E_OK) ? id_val : E_OK);
     }
 #endif

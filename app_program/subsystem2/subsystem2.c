@@ -8,7 +8,7 @@ ID g_motion_q = 0;
 
 #if !APP_TEST
 static void
-subsystem2_entry (INT code, void * p_context)
+subsystem2_entry_task (INT code, void * p_context)
 {
     app_wait_ready();
     motion_task(code, p_context);
@@ -40,8 +40,8 @@ subsystem2_start (void)
     if ((APP_MODE_NORMAL == g_app_mode) || (APP_MODE_STRAIGHT == g_app_mode))
     {
         /* Cast: same object, pointer type adapted to the called API. */
-        ID id_val = app_start_task((FP)subsystem2_entry, CAR_PRI_MOTION, 0U,
-                                   "subsystem2");
+        ID id_val = app_start_task((FP)subsystem2_entry_task, CAR_PRI_MOTION,
+                                   0U, "subsystem2");
         return ((id_val < E_OK) ? id_val : E_OK);
     }
 #endif

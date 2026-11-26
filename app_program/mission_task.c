@@ -1,7 +1,7 @@
 /** @file mission_task.c
  *
  * @brief Mission Controller task: event loop around mission_fsm, plus the
- *        two Robo Pico buttons and the liveness LED.
+ *        two Robo Pico buttons.
  *
  * Buttons (active low, internal pull-ups):
  *   GP20  READY -> START_RUN; OPERATIONAL -> PAUSE; PAUSED -> RESUME;
@@ -318,8 +318,6 @@ mission_task (INT stacd, void * p_exinf)
     nav_state_t     last_n    = NAV_STATE_COUNT;
     uint32_t        b1_cnt    = 0U;
     uint32_t        b2_cnt    = 0U;
-    uint32_t        led_ms    = 0U;
-    bool            b_led     = false;
     uint32_t        last_tick = 0U;
 
     /* Cast: result deliberately unused. */
@@ -397,15 +395,6 @@ mission_task (INT stacd, void * p_exinf)
             }
             button_event(c_val, &ctx);
         }
-
-        /* 2026-11-18 team: heartbeat blink on GP3 removed (it shares Grove 2
-         * with the right line sensor and looked like the IR sensors
-         * blinking).  GP3 is left undriven; faults still show in the
-         * log/dashboard. */
-        /* Cast: result deliberately unused. */
-        (void)led_ms;
-        /* Cast: result deliberately unused. */
-        (void)b_led;
 
         /* Cast: constant fits car_evt_t. */
         evt = (car_evt_t)EVT_SRC_TICK << EVT_SRC_SHIFT;

@@ -280,7 +280,7 @@ ir_black (uint32_t pin)
 
 /* Bounded timer callback: no decoding, logging, or kernel calls. */
 static void
-barcode_sample (uint32_t now_us)
+barcode_sample_isr (uint32_t now_us)
 {
     bc_edge_t edge;
     uint32_t  raw = hal_gpio_get(CAR_PIN_IR_BARCODE) ? 1U : 0U;
@@ -441,7 +441,7 @@ line_init (void)
     /* Cast: string literal passed as the T-Monitor UB pointer type. */
     tm_printf((UB *)"[barcode] gate=JUNC3 post-frame white-clear required; "
                     "scan=ENCODER-STRAIGHT\n");
-    return (hal_sample_clock_init(CAR_BARCODE_SAMPLE_US, barcode_sample));
+    return (hal_sample_clock_init(CAR_BARCODE_SAMPLE_US, barcode_sample_isr));
 }
 
 static void

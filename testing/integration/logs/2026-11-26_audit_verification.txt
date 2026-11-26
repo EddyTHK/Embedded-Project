@@ -1,0 +1,336 @@
+CSC12 audit verification, 2026-11-26
+Git baseline dc4d81ae75d0af890f204ecb3b5d5e068dfcad45
+Candidate source/test/checker diff SHA-256 1c6fb24fbe5934ff3dbfff3a1a2338060d90c68ae059038a80518a29921baadd
+No board, course, or live broker run was executed for this audit.
+
+QA-B01 / QA-B02 / QA-B03 - GNU Make, Arm GCC 14.3.1, Pico SDK 2.2.0.
+Clean object trees. The MQTT profiles used the example settings in temporary copies.
+MAKE flags NET=lwip MQTT=1 TEST=0 or TEST=1, and WIFI=none for the offline build.
+Git baseline dc4d81ae75d0af890f204ecb3b5d5e068dfcad45. Arm GCC 14.3.1. Pico SDK 2.2.0.
+NET=lwip MQTT=1 TEST=0 - baseline 268B097638D66DE4A3A97D455CB9DB5D0FCEB032A4A16A9A993D6E7B27790CE4, candidate 268B097638D66DE4A3A97D455CB9DB5D0FCEB032A4A16A9A993D6E7B27790CE4, equal=True, warnings=0
+NET=lwip MQTT=1 TEST=1 - baseline 6A63C6D3D4989D8D8E02BF17175FEEE52586F89CB81AD9DF5035D3DD2C7E8227, candidate 6A63C6D3D4989D8D8E02BF17175FEEE52586F89CB81AD9DF5035D3DD2C7E8227, equal=True, warnings=0
+WIFI=none - existing local UF2 C5FFDDC60D2D63437741425667BA20E88FDD459A990D2D5416B66DE0FC118DDE, candidate C5FFDDC60D2D63437741425667BA20E88FDD459A990D2D5416B66DE0FC118DDE, equal=True, warnings=0
+Normal MQTT image sections, bytes: text 395284, data 128, bss 83568.
+Test MQTT image sections, bytes: text 346394, data 92, bss 79608.
+
+QA-S01 - libclang 18.1.1, actual build log for each profile, 39/39 C files in each.
+Detailed normal, diagnostic and offline per-rule findings in testing/barrc/logs.
+PASS: the checker rejected an incomplete build log before reporting AST results.
+
+QA-S02 - ARM syntax, warning and analyzer replay for each application source.
+Flags -Wall -Wextra -Wconversion -Wsign-conversion -Wsign-compare
+-Wstrict-prototypes -Wmissing-prototypes -Wshadow -Wformat=2
+-fanalyzer -Wanalyzer-too-complex -fstack-usage
+baseline TEST=0: 39 successful compiles, 228 warning instances, -Wanalyzer-too-complex=175, -Wmissing-prototypes=1, -Wstrict-prototypes=52
+  ../app_program/app_runtime.c:92:1: warning: no previous prototype for 'car_net_bridge_ready' [-Wmissing-prototypes]
+  ../include/tk/typedef.h:65:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  ../include/tk/typedef.h:66:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  Analyzer cutoffs at cc1.exe: 54
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:118:28: 12
+  Analyzer cutoffs at ../app_program/subsystem3/line_task.c:539:25: 12
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:208:31: 8
+  Analyzer cutoffs at ../app_program/subsystem4/terrain.c:463:8: 8
+baseline TEST=1: 39 successful compiles, 229 warning instances, -Wanalyzer-too-complex=176, -Wmissing-prototypes=1, -Wstrict-prototypes=52
+  ../app_program/app_runtime.c:92:1: warning: no previous prototype for 'car_net_bridge_ready' [-Wmissing-prototypes]
+  ../include/tk/typedef.h:65:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  ../include/tk/typedef.h:66:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  Analyzer cutoffs at cc1.exe: 54
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:118:28: 12
+  Analyzer cutoffs at ../app_program/subsystem3/line_task.c:539:25: 12
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:208:31: 8
+  Analyzer cutoffs at ../app_program/subsystem4/terrain.c:463:8: 8
+candidate TEST=0: 39 successful compiles, 227 warning instances, -Wanalyzer-too-complex=175, -Wstrict-prototypes=52
+  ../include/tk/typedef.h:65:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  ../include/tk/typedef.h:66:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  Analyzer cutoffs at cc1.exe: 54
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:118:28: 12
+  Analyzer cutoffs at ../app_program/subsystem3/line_task.c:539:25: 12
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:208:31: 8
+  Analyzer cutoffs at ../app_program/subsystem4/terrain.c:463:8: 8
+candidate TEST=1: 39 successful compiles, 228 warning instances, -Wanalyzer-too-complex=176, -Wstrict-prototypes=52
+  ../include/tk/typedef.h:65:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  ../include/tk/typedef.h:66:1: warning: function declaration isn't a prototype [-Wstrict-prototypes]
+  Analyzer cutoffs at cc1.exe: 54
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:118:28: 12
+  Analyzer cutoffs at ../app_program/subsystem3/line_task.c:539:25: 12
+  Analyzer cutoffs at ../app_program/subsystem3/code39.c:208:31: 8
+  Analyzer cutoffs at ../app_program/subsystem4/terrain.c:463:8: 8
+
+Selected compiler stack-frame estimates for normal MQTT, in bytes.
+../app_program/drv_gpio.c:123:1:hal_sample_isr	16	static
+../app_program/mission_fsm.c:3402:1:mission_step	144	static
+../app_program/mission_task.c:299:1:mission_task	176	static
+../app_program/subsystem1/car_net.c:241:1:car_net_poll	80	static
+../app_program/subsystem1/telemetry_task.c:152:1:telemetry_task	304	static
+../app_program/subsystem2/motion_task.c:96:1:motion_task	168	static
+../app_program/subsystem3/line_task.c:283:1:barcode_sample_isr	56	static
+../app_program/subsystem3/line_task.c:324:1:barcode_sampler_task	232	static
+../app_program/subsystem3/line_task.c:896:1:line_task	272	static
+../app_program/subsystem4/imu_task.c:218:1:imu_task	328	static
+../app_program/subsystem5/obstacle_logic.c:164:1:obs_profile	768	static
+../app_program/subsystem5/obstacle_task.c:189:1:do_scan_fast	288	static
+../app_program/subsystem5/obstacle_task.c:521:1:obstacle_task	88	static
+
+QA-H01 to H09 plus H11 and H12. Host GCC 15.2.0, Windows UCRT.
+mingw32-make -C testing/host -j4 -B run SANITIZERS=
+A link probe with -fsanitize=address,undefined could not find libasan or libubsan.
+mingw32-make: Entering directory '<repo>/testing/host'
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -o test_foundation test_foundation.c ../../app_program/subsystem1/bitpack.c ../../app_program/subsystem1/telem_codec.c
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -Wno-conversion -Wno-missing-field-initializers -I../../app_program -I../../app_program/subsystem2 -I../../app_program/subsystem3 -I../../app_program/subsystem4 -I../../app_program/subsystem5 -I../../app_program -o test_car_logic test_car_logic.c ../../app_program/subsystem2/quad.c ../../app_program/subsystem2/motion_ctrl.c ../../app_program/subsystem3/code39.c ../../app_program/subsystem3/edge_filter.c ../../app_program/subsystem3/line_logic.c ../../app_program/subsystem4/terrain.c ../../app_program/subsystem5/obstacle_logic.c ../../app_program/mission_fsm.c -lm
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -Wno-conversion -I../../app_program -I../../app_program/subsystem2 -I../../app_program/subsystem3 -I../../app_program/subsystem4 -I../../app_program/subsystem5 -I../../app_program -I../integration/stubs -o test_barcode_capture test_barcode_capture.c ../../app_program/subsystem2/motion_ctrl.c ../../app_program/subsystem3/code39.c ../../app_program/subsystem3/edge_filter.c ../../app_program/subsystem3/line_logic.c ../../app_program/car_status.c ../../app_program/mission_fsm.c
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -Wno-conversion -I../../app_program -I../../app_program/subsystem2 -I../../app_program/subsystem3 -I../../app_program/subsystem4 -I../../app_program/subsystem5 -I../../app_program -I../integration/stubs -o test_mqtt_barcode test_mqtt_barcode.c ../../app_program/subsystem3/line_task.c ../../app_program/car_status.c ../../app_program/subsystem1/bitpack.c ../../app_program/subsystem1/telem_codec.c ../../app_program/subsystem2/quad.c ../../app_program/subsystem2/motion_ctrl.c ../../app_program/subsystem3/code39.c ../../app_program/subsystem3/edge_filter.c ../../app_program/subsystem3/line_logic.c ../../app_program/subsystem4/terrain.c ../../app_program/subsystem5/obstacle_logic.c ../../app_program/mission_fsm.c -lm
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -Wno-conversion -Imqtt_stubs -o test_mqtt_mapping_transport test_mqtt_mapping_transport.c ../../app_program/subsystem1/bitpack.c ../../app_program/subsystem1/telem_codec.c
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -Wno-conversion -Imqtt_stubs -I../integration/stubs -o test_net_recovery test_net_recovery.c ../../app_program/subsystem1/telem_ring.c ../../app_program/subsystem1/bitpack.c ../../app_program/subsystem1/telem_codec.c
+cc -std=c11 -Wall -Wextra -Werror -Wconversion -Wno-sign-conversion -DCAR_HOST_TEST -I../../app_program -I../../app_program/subsystem1 -O1 -g  -Wno-conversion -DAPP_TEST=1 -I../../app_program -I../../app_program/subsystem2 -I../../app_program/subsystem3 -I../../app_program/subsystem4 -I../../app_program/subsystem5 -I../../app_program -I../integration/stubs -o test_on_target test_on_target.c ../../app_program/subsystem1/subsystem1_test.c ../../app_program/subsystem2/subsystem2_test.c ../../app_program/subsystem3/subsystem3_test.c ../../app_program/subsystem4/subsystem4_test.c ../../app_program/subsystem5/subsystem5_test.c ../../app_program/subsystem1/bitpack.c ../../app_program/subsystem1/telem_codec.c ../../app_program/subsystem2/quad.c ../../app_program/subsystem2/motion_ctrl.c ../../app_program/subsystem3/code39.c ../../app_program/subsystem3/edge_filter.c ../../app_program/subsystem3/line_logic.c ../../app_program/subsystem4/terrain.c ../../app_program/subsystem5/obstacle_logic.c -lm
+./test_foundation
+golden telemetry frame: 21c801e2405e2b3b8445c3ffee95097ff81cd42000
+
+CR1 size comparison (host-computed; RP2040 int = 4 B, same as host)
+  item                           before    after
+  motion_cmd msg                     20        4
+  motion_status msg                  32        4
+  nav_event msg                      24        4
+  terrain_event msg                  20        4
+  obstacle_event msg                 12        4
+  avoidance_req msg                  16        4
+  command_event msg                  16        4
+  all 7 queue msgs                  140       28
+  shared status + faults             72        4
+  telemetry payload (MQTT)          239       21
+  heartbeat payload (MQTT)           41        9
+  command payload (MQTT)             14        3
+  telemetry airtime at 10 Hz: 2390 B/s -> 210 B/s
+
+48 passed, 0 failed
+./test_car_logic
+  straight 500 mm: L=498.4 R=495.7 mm in 3240 ms (left motor 20% weaker)
+  turn left 90: arcs L=-91.8 R=90.9 mm (ideal 94.2)
+  QA-H12: finite motion faults and clears both duties after the deadline
+Bend entry: wheel targets split on the first update in both directions; outside ramp and acceleration preserved
+  barcode with chatter: 268 raw edges -> 30 clean, 119 glitches removed, decoded *A*
+  sampled barcode reader (legacy + BC2 500us, edge oscillation +/-0.6 mm, 2% glitches): 640/640 decoded, max chatter 354
+  small barcode recovery: 480 scale/direction/chatter cases passed
+Line steering memory: both directions, bounded decay, expiry, junction and mode exit passed
+  hump 30 mm x 300 mm at 150 mm/s -> estimate 28 mm
+  hump 15 mm x 250 mm at 200 mm/s -> estimate 14 mm
+  hand-pushed (jerky, roll-backs) 25 mm x 200 mm hump -> 23 mm, discarded 0
+  hand-pushed 15 mm x 150 mm hump -> 14 mm
+  bump 20 mm x 60 mm, wheelbase 100 -> 16 mm (path 5, tilt 16)
+  hump 30 mm x 400 mm, wheelbase 100 -> 27 mm (path 27, tilt 20)
+  hump 30 mm x 150 mm, wheelbase 100 -> 27 mm (path 20, tilt 27)
+  right-side bump 23 mm, axle at rear  -> 20 mm (path 0, pitch 10, roll 20)
+  right-side bump 23 mm, axle at front -> 20 mm (path 4, pitch 10, roll 20)
+  course hump: right side 10 mm x 200 mm, car 90x114 -> 9 mm (path 0, pitch 4, roll 9)
+  course hump with +/-4 deg rocking -> 10 mm (roll estimate 10)
+  7 mm right-side hump (lean 3.5 deg, below the 4 deg floor) -> discarded
+  course hump with the car's exaggerated nose-down pitch -> 9 mm (pitch est 13, roll est 9)
+  right-side hump 23 mm x 300 mm       -> 22 mm (path 0, pitch 11, roll 22)
+  right wheel blocked: stall fault 3660 ms after start (block at 150 mm, reached after ~1.6 s)
+  right wheel over a hump (+5000 PWM load): reached 402 mm in 4780 ms, longest stop 890 ms
+  re-level: boot reference off by 7 deg -> fixed at start; refused while moving
+  inversion: 1476 upright slope/direction cases with noise -> no stops
+  inversion: 96 fast/slow rotations, three mounting axes -> one stop each
+  curve with 25 both-black episodes -> 0 junctions (25 ignored)
+  junctions: straight crossing 1, after curve 1, off-centre 1, short blip 0
+  v19: obstacle with no-echo gaps detected; tipped car discarded (1), highest hump unchanged
+  v20: 4 steering rocks (no hump) -> 0 humps, 4 discarded
+  compass (field 440, span 400): still 30 s -> 0 false turns; 90 deg turn -> 1 event, read 90.7 deg
+  compass (field 150, span 150): still 30 s -> 0 false turns; 90 deg turn -> 1 event, read 92.0 deg
+  box 20 cm @25 cm: width=20 closest=25 action=2 shift=255 mm
+  (width 200 off 30: edge beyond the sweep, est 178 mm, flagged)
+  (width 200 off -25: edge beyond the sweep, est 192 mm, flagged)
+  width estimate, 10-20 cm boxes @20 cm, +-15 deg beam: worst error 5.0%
+  width estimate with the v20.36 scan (1-deg edge bisection): worst error 4.0%
+  calibration replay (23.5 cm box centred, 14:44 run): estimate 23.4 cm (0.4% off)
+  book replay (19.7 cm at 24 cm, 2026-11-11 12:50): estimate 19.7 cm (0.0% off)
+  16:55 replay (box 15 L / 8 R, far echo behind): bypass right
+  18:44 replay (beam-edge echoes on the left): 15 cm L / 11 cm R (was 19 / 11), width est 23.4 cm -> bypass right
+  09:06 replay (car 17 deg off square): face yaw -18 deg -> square up first
+  14:44 replay (square box): face yaw 3 deg -> no square-up
+  09:45 replay (far object beside the box): picks the box at 22 cm
+  bypass closing in on the box (13 -> 11 cm over 40 mm, drift 19 deg) -> backs off, corrects, steps out
+  dead reckoning: right 90 + 200 mm -> 199 mm right of the line
+  rejoin turn ends at the first tape after the sensors leave it
+  scan more often: full scan after side-steps + 2 scans early in the pass
+  bypass: stop+look after each move, passes the box watching it live, rejoins the line
+  after the rejoin: no tape within 100 mm -> sweeps right 35 first, follows when found
+  square-up: yaw -17 -> turn right 9 deg, then rescan
+SCAN2: timed reverse, stop confirmation, cancellation, forward scan and fresh junction passed
+JUNC2: pre-existing crossing discarded, uninterrupted white clearance required, next junction posted once
+  box 150 wide, offset +80, depth 200: went right, min gap 158 mm, line found 536 mm behind the box, final heading  19 deg, 20.4 s
+  box 150 wide, offset -80, depth 200: went left , min gap 146 mm, line found 520 mm behind the box, final heading -19 deg, 20.5 s
+  box 150 wide, offset +80, depth 200: went right, min gap 158 mm, line found 536 mm behind the box, final heading  19 deg, 20.4 s
+  box 150 wide, offset -80, depth 200: went left , min gap 146 mm, line found 520 mm behind the box, final heading -19 deg, 20.5 s
+  box 150 wide, offset +30, depth 200: went right, min gap 137 mm, line found 601 mm behind the box, final heading  21 deg, 21.4 s
+  box 150 wide, offset -30, depth 200: went left , min gap 125 mm, line found 597 mm behind the box, final heading -16 deg, 21.9 s
+v20.30 continuous S-curve bypass (simulated, 150 mm/s):
+  box 100 wide, offset  +0, depth 200: went left , min gap 124 mm, line found 604 mm behind the box, final heading -16 deg, 21.9 s
+  box 100 wide, offset  +0, depth 300: went left , min gap 124 mm, line found 504 mm behind the box, final heading -16 deg, 21.9 s
+  box 100 wide, offset +30, depth 200: went right, min gap 146 mm, line found 585 mm behind the box, final heading  16 deg, 21.1 s
+  box 100 wide, offset +30, depth 300: went right, min gap 146 mm, line found 485 mm behind the box, final heading  16 deg, 21.1 s
+  box 100 wide, offset -30, depth 200: went left , min gap 134 mm, line found 586 mm behind the box, final heading -19 deg, 21.6 s
+  box 100 wide, offset -30, depth 300: went left , min gap 134 mm, line found 486 mm behind the box, final heading -19 deg, 21.6 s
+  box 150 wide, offset  +0, depth 200: went right, min gap 121 mm, line found 639 mm behind the box, final heading  20 deg, 25.6 s
+  box 150 wide, offset  +0, depth 300: went right, min gap 121 mm, line found 539 mm behind the box, final heading  20 deg, 25.6 s
+  box 150 wide, offset +30, depth 200: went right, min gap 137 mm, line found 601 mm behind the box, final heading  21 deg, 21.4 s
+  box 150 wide, offset +30, depth 300: went right, min gap 137 mm, line found 501 mm behind the box, final heading  21 deg, 21.4 s
+  box 150 wide, offset -30, depth 200: went left , min gap 125 mm, line found 597 mm behind the box, final heading -16 deg, 21.9 s
+  box 150 wide, offset -30, depth 300: went left , min gap 125 mm, line found 497 mm behind the box, final heading -16 deg, 21.9 s
+  box 200 wide, offset  +0, depth 200: went right, min gap 121 mm, line found 642 mm behind the box, final heading  21 deg, 26.1 s
+  box 200 wide, offset  +0, depth 300: went right, min gap 121 mm, line found 542 mm behind the box, final heading  21 deg, 26.1 s
+  box 200 wide, offset +30, depth 200: went left , min gap 130 mm, line found 617 mm behind the box, final heading -17 deg, 25.4 s
+  box 200 wide, offset +30, depth 300: went left , min gap 130 mm, line found 837 mm behind the box, final heading -17 deg, 27.4 s
+  box 200 wide, offset -30, depth 200: went right, min gap 121 mm, line found 639 mm behind the box, final heading  20 deg, 25.6 s
+  box 200 wide, offset -30, depth 300: went right, min gap 121 mm, line found 811 mm behind the box, final heading  19 deg, 27.4 s
+  worst time 27.4 s (incl. 6.0 s scan), smallest gap to the box 121 mm
+  curves turn x0.90 of the calibration, extra slip 0.0: worst 27.4 s, smallest gap 121 mm, no contact, line found
+  curves turn x1.10 of the calibration, extra slip 0.0: worst 27.4 s, smallest gap 121 mm, no contact, line found
+  curves turn x0.95 of the calibration, extra slip 0.2: worst 27.4 s, smallest gap 121 mm, no contact, line found
+  curves turn x1.05 of the calibration, extra slip 0.2: worst 27.4 s, smallest gap 121 mm, no contact, line found
+  curves turn x0.80 of the calibration, extra slip 0.0: worst 27.4 s, smallest gap 121 mm, no contact, line found
+  curves turn x1.20 of the calibration, extra slip 0.0: worst 27.4 s, smallest gap 121 mm, no contact, line found
+  box 150 wide, offset  +0, depth 300: went right, min gap 121 mm, line found 539 mm behind the box, final heading  20 deg, 25.6 s
+  deep box 150 x 550 found by the side look: line found, gap 109 mm, 25.6 s
+  low box 150 x 300 (side look blind): line found, gap 121 mm, 25.6 s
+  glancing side pings, box 150 x 200: line found, gap 121 mm, 25.6 s
+  glancing side pings, box 150 x 300: line found, gap 121 mm, 25.6 s
+  unseen 20 deg turn on the way back: on the line, final heading 20 deg, 25.6 s
+  unseen 30 deg turn on the way back: on the line, final heading 20 deg, 25.6 s
+  unseen 40 deg turn on the way back: on the line, final heading 20 deg, 25.6 s
+  curve tile beside the line, car -0 deg off its encoders: following OUR line after 0 escape(s), 50 cm later x 0 mm hdg -0 deg, gap 121 mm
+  curve tile beside the line, car 10 deg off its encoders: following OUR line after 0 escape(s), 50 cm later x 0 mm hdg -0 deg, gap 121 mm
+  curve tile beside the line, car 20 deg off its encoders: following OUR line after 0 escape(s), 50 cm later x 0 mm hdg -0 deg, gap 121 mm
+  curve tile beside the line, car 25 deg off its encoders: following OUR line after 0 escape(s), 50 cm later x 0 mm hdg -0 deg, gap 121 mm
+  sensor mounted  -5 deg (+ = points right): all bypasses clear, line found, smallest gap 118 mm
+  sensor mounted  +0 deg (+ = points right): all bypasses clear, line found, smallest gap 121 mm
+  sensor mounted  +5 deg (+ = points right): all bypasses clear, line found, smallest gap 121 mm
+  sensor mounted  +8 deg (+ = points right): all bypasses clear, line found, smallest gap 121 mm
+  sensor mounted +10 deg (+ = points right): all bypasses clear, line found, smallest gap 117 mm
+  spins turn x0.85 of the turn-test calibration: all clear, line found, worst 26.2 s, smallest gap 87 mm
+  spins turn x1.15 of the turn-test calibration: all clear, line found, worst 22.6 s, smallest gap 132 mm
+  other object 70 cm away on the box side, bypass right: turned back, line found, gap 137 mm, 21.4 s
+  other object 70 cm away on the box side, bypass left: turned back, line found, gap 125 mm, 21.9 s
+  real curve factor 0.55 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.60 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.65 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.70 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.75 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.80 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.85 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm
+  real curve factor 0.90 (scale 125): 9/9 line found, worst 27.2 s, smallest gap 121 mm  (beyond the tested range)
+  scan result: 3-word packing round trip, zero and saturation
+  FR13: comms loss flagged only - run starts and continues offline
+  FR8: obstacle stop needs 3 consecutive new close pings, also on restart
+  FR1: pause during a scan resumes with a fresh scan
+  FR7: barcode queue (FIFO) kept across an obstacle stop
+  FR2: e-stop clears the barcode queue; restart needs CLEAR + START
+
+car logic: 5033 passed, 0 failed
+./test_barcode_capture
+USB startup mapping: F=left Z=right W=straight Y=U-turn passed
+Runtime mapping: 208 A-Z physical capture cases in all four roles and both scan directions passed
+Barcode forward start: COM7-derived frame decodes A with the first edge retained
+Barcode timestamp fallback: complete A recovered, matching reads accepted, conflicting F/Z rejected
+Bend response: both directions reach full correction in 105 ms of tape contact
+Bend hold: both directions, bounded fade, live sensor takeover, crossing and mode exit passed
+Barcode steering handoff: bounded steps, opposite tape, white/white and recovery passed
+Full barcode queue and reverse: edges discarded while a junction still confirms once
+Junction barcode holdoff: crossing edges suppressed, full release and clock wrap passed
+Barcode FIFO: F then Z at separate junctions, clock wrap, pause, capacity and emergency stop passed
+Barcode classifier: compressed F, weak bars and markers, conflicting rankings and oversized gaps checked both ways
+BC8: 48 small A/F/W/Z capture-to-command cases passed at unchanged scan speed
+BC7 framing: start/direction lock, bad-frame resync, opposite stop rejection, long-noise recovery and start-marker chatter passed
+Barcode straight scan: motor holds encoder heading through IR changes and restores tracking after decode
+navigation integration: 28 A/F/W/Z forward/reverse time/distance flows passed
+BC5: recorded reverse F accepted; incomplete first attempt and ambiguous widths rejected
+BC6: recorded stationary Z/F accepted; below-margin, conflicting rankings and incomplete frames rejected
+barcode capture: 32 real-sample direction/unit cases + incomplete frame passed
+BC2 callback: 4 ms bar captured, 1 ms glitch rejected, timing counters passed
+BC3 capture: leading junk in both directions, slow-moving/stalled gaps, hard limit and isolated pulse passed
+BC4: long scan preserves line steering, stale scan releases guard, full stop marker still required
+RAW1: sampled widths, sticky edge windows, hidden-pair isolation, timer wrap and bounded overflow passed
+./test_mqtt_barcode
+PASS: runtime mapping bridge, all A-Z letters in all four roles, unconfigured boot and invalid maps
+./test_mqtt_mapping_transport
+PASS: MQTT mapping fragmentation, validation, applied-map acknowledgement, reconnect subscriptions and existing command routing
+./test_net_recovery
+  connect, subscribe, map echo, ordered publish, retry after send failure
+  backoff while broker refuses: 1000 2000 4000 8000 8000 ms
+  backoff reset to 1000 ms after a successful reconnect
+  Wi-Fi loss -> re-join; 20 s join timeout -> backoff; recovery resumes publishing
+  MQTT handshake timeout; offline buffer overwrites oldest and counts it
+  QA-H11: stale ring ticket preserves all 32 surviving frames in order
+
+net recovery: 73 passed, 0 failed
+./test_on_target
+[TEST] S1-U01 PASS  binary command round trip
+[TEST] S1-U02 PASS  telemetry frame round trip, 21 bytes
+[TEST] S1-U03 PASS  telemetry fields saturate at their limits
+[TEST] S1-U04 PASS  heartbeat frame round trip, 9 bytes
+[TEST] S1-U05 PASS  invalid command frames rejected
+[TEST] S1-U06 PASS  bit packer overflow flag and signed field
+[TEST] subsystem1 SUMMARY 6 passed, 0 failed
+[TEST] S2-U01 PASS  invalid quadrature transition counted
+[TEST] S2-U10 PASS  quadrature counts +4 forward, -4 back
+[TEST] S2-U11 PASS  motion controller starts idle
+[TEST] S2-U12 PASS  forward request ramps both wheels
+[TEST] S2-U13 PASS  blocked wheels give a stall fault
+[TEST] S2-U14 PASS  emergency stop latches until the deliberate clear
+[TEST] subsystem2 SUMMARY 6 passed, 0 failed
+[TEST] S3-U01 PASS  Code 39 symbol validation
+[TEST] S3-U07 PASS  Code 39 index round trip for A-Z and 0-9
+[TEST] S3-U08 PASS  Code 39 'A' decoded forward and reversed
+[TEST] S3-U09 PASS  line steering toward the sensor on the tape
+[TEST] S3-U10 PASS  junction: crossing counted once, short blip ignored
+[TEST] S3-U11 PASS  barcode edge filter drops a glitch, keeps a real edge
+[TEST] subsystem3 SUMMARY 6 passed, 0 failed
+[TEST] S4-U01 PASS  level-terrain angle arithmetic
+[TEST] S4-U02 PASS  45 deg slope and sin(90 deg)
+[TEST] S4-U03 PASS  calibrates at rest; level car never stops
+[TEST] S4-U04 PASS  inversion gives exactly one stop event
+[TEST] S4-U05 PASS  disarm clears the stop; upright car stays running
+[TEST] subsystem4 SUMMARY 5 passed, 0 failed
+[TEST] S5-U01 PASS  three close readings confirm obstacle
+[TEST] S5-U02 PASS  no-echo keeps the obstacle; three far readings clear it
+[TEST] S5-U03 PASS  scan picks the side away from the box
+[TEST] S5-U04 PASS  empty scan: no obstacle, continue
+[TEST] S5-U05 PASS  scan geometry helpers: square root and cosine
+[TEST] subsystem5 SUMMARY 5 passed, 0 failed
+
+on-target checks (run on PC): 28 passed, 0 failed
+mingw32-make: Leaving directory '<repo>/testing/host'
+
+QA-H10 - python testing/integration/verify_startup.py --cc gcc --output <temporary directory>
+startup normal/0 mode=0: PASS (queues=3 created=7 started=7 ready=1)
+startup hardware/1 mode=0: PASS (queues=0 created=0 started=0 ready=0)
+startup hardware/2 mode=0: PASS (queues=1 created=0 started=0 ready=0)
+startup hardware/3 mode=0: PASS (queues=1 created=0 started=0 ready=0)
+startup hardware/4 mode=0: PASS (queues=3 created=7 started=7 ready=1)
+startup hardware/5 mode=0: PASS (queues=2 created=0 started=0 ready=0)
+startup queue/1 mode=0: PASS (queues=1 created=0 started=0 ready=0)
+startup queue/2 mode=0: PASS (queues=2 created=0 started=0 ready=0)
+startup queue/3 mode=0: PASS (queues=3 created=0 started=0 ready=0)
+startup create/1 mode=0: PASS (queues=3 created=1 started=0 ready=0)
+startup create/2 mode=0: PASS (queues=3 created=2 started=1 ready=0)
+startup create/3 mode=0: PASS (queues=3 created=3 started=2 ready=0)
+startup create/4 mode=0: PASS (queues=3 created=4 started=3 ready=0)
+startup create/5 mode=0: PASS (queues=3 created=5 started=4 ready=0)
+startup create/6 mode=0: PASS (queues=3 created=6 started=5 ready=0)
+startup create/7 mode=0: PASS (queues=3 created=7 started=6 ready=0)
+startup start/1 mode=0: PASS (queues=3 created=1 started=1 ready=0)
+startup start/2 mode=0: PASS (queues=3 created=2 started=2 ready=0)
+startup start/3 mode=0: PASS (queues=3 created=3 started=3 ready=0)
+startup start/4 mode=0: PASS (queues=3 created=4 started=4 ready=0)
+startup start/5 mode=0: PASS (queues=3 created=5 started=5 ready=0)
+startup start/6 mode=0: PASS (queues=3 created=6 started=6 ready=0)
+startup start/7 mode=0: PASS (queues=3 created=7 started=7 ready=0)
+startup normal/0 mode=1: PASS (queues=3 created=0 started=0 ready=1)
+startup normal/0 mode=2: PASS (queues=3 created=0 started=0 ready=1)
+startup normal/0 mode=3: PASS (queues=3 created=1 started=1 ready=1)
+startup normal/0 mode=0: PASS (queues=3 created=0 started=0 ready=0)
+27 startup scenarios passed
+
+QA-H13 - python tools/telem_decode.py --selftest
+selftest passed: Python decoder matches the C codec golden vector
+QA-H13 - python testing/host/test_dashboard_barcode.py
+PASS: runtime mapping publication/confirmation/reset, removed barcode endpoint, invalid inputs, publish failure and all existing remote commands

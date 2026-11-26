@@ -6,7 +6,7 @@
 
 #if !APP_TEST
 static void
-subsystem1_entry (INT code, void * p_context)
+subsystem1_entry_task (INT code, void * p_context)
 {
     app_wait_ready();
     telemetry_task(code, p_context);
@@ -26,8 +26,8 @@ subsystem1_start (void)
     if (APP_MODE_NORMAL == g_app_mode)
     {
         /* Cast: same object, pointer type adapted to the called API. */
-        ID id_val = app_start_task((FP)subsystem1_entry, CAR_PRI_WIFI_TELEMETRY,
-                                   0U, "subsystem1");
+        ID id_val = app_start_task((FP)subsystem1_entry_task,
+                                   CAR_PRI_WIFI_TELEMETRY, 0U, "subsystem1");
         return ((id_val < E_OK) ? id_val : E_OK);
     }
 #endif

@@ -80,6 +80,52 @@ static void broker_answers(int status)
     g_conn_cb(NULL, g_conn_arg, status);
 }
 
+/* QA-H11: simulate the producer overwriting a frame already peeked by radio. */
+static void test_stale_ring_ticket(void)
+{
+    telem_frame_t pending;
+    uint32_t ticket;
+    uint32_t stale_ticket;
+    uint8_t marker;
+    uint32_t overwritten = telem_ring_overwritten();
+
+    for (marker = 0U;
+         marker < TELEM_RING_SLOTS && telem_ring_peek(&pending, &ticket);
+         marker++)
+    {
+        telem_ring_drop_front(ticket);
+    }
+    CHECK(!telem_ring_peek(&pending, &ticket));
+
+    for (marker = 0U; marker < TELEM_RING_SLOTS; marker++)
+    {
+        telem_ring_push(TOPIC_TELEMETRY, &marker, 1U);
+    }
+    if (!telem_ring_peek(&pending, &stale_ticket))
+    {
+        CHECK(false);
+        return;
+    }
+    CHECK(pending.len == 1U && pending.data[0] == 0U);
+    telem_ring_push(TOPIC_STATUS, &marker, 1U);
+    CHECK(telem_ring_overwritten() == overwritten + 1U);
+    telem_ring_drop_front(stale_ticket);
+
+    for (marker = 1U; marker <= TELEM_RING_SLOTS; marker++)
+    {
+        if (!telem_ring_peek(&pending, &ticket))
+        {
+            CHECK(false);
+            return;
+        }
+        CHECK(pending.len == 1U && pending.data[0] == marker &&
+              pending.topic == (marker == TELEM_RING_SLOTS ? TOPIC_STATUS : TOPIC_TELEMETRY));
+        telem_ring_drop_front(ticket);
+    }
+    CHECK(!telem_ring_peek(&pending, &ticket));
+    printf("  QA-H11: stale ring ticket preserves all 32 surviving frames in order\n");
+}
+
 int main(void)
 {
     uint8_t frame[TELEM_FRAME_BYTES] = { 0 };
@@ -188,6 +234,7 @@ int main(void)
         CHECK(telem_ring_overwritten() >= before + 5U);
     }
     printf("  MQTT handshake timeout; offline buffer overwrites oldest and counts it\n");
+    test_stale_ring_ticket();
 
     printf("\nnet recovery: %d passed, %d failed\n", g_pass, g_fail);
     return (g_fail == 0) ? 0 : 1;

@@ -4,6 +4,7 @@
 #include "app_runtime.h"
 #include "app.h"
 #include "car_atomic.h"
+#include "car_net.h"
 
 app_mode_t               g_app_mode  = APP_MODE_NORMAL;
 volatile uint32_t        g_ipc_drops = 0U;

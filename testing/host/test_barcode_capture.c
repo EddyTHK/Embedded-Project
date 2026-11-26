@@ -643,18 +643,18 @@ static void test_raw_diagnostics(void)
     g_sample_count = 0; g_sample_raw = 1; g_sample_raw_edges = 0;
     g_bhead = g_btail = g_bc_drops = 0;
     bs_init(&g_sampler, 1U, CAR_BARCODE_SCHMITT_K);
-    barcode_sample(1000U);
+    barcode_sample_isr(1000U);
     s_latched_edges = HAL_EDGE_BOTH;
-    barcode_sample(1500U);
+    barcode_sample_isr(1500U);
     assert(g_raw_same_windows == 1 && g_sample_raw_edges == 0 && g_bhead == 0);
     assert(g_sampler.committed == 1 && g_sampler.count == 0);
     /* Sampled 1 ms pulses remain visible diagnostically while the existing
      * filter rejects them. Stable 4 ms bars keep their original clean edge. */
-    s_raw = false; barcode_sample(2000U); barcode_sample(2500U);
-    s_raw = true; barcode_sample(3000U); barcode_sample(3500U);
+    s_raw = false; barcode_sample_isr(2000U); barcode_sample_isr(2500U);
+    s_raw = true; barcode_sample_isr(3000U); barcode_sample_isr(3500U);
     assert(g_raw_head == 1 && (g_raw_pulses[0] & RAW_US_MASK) == 1000U && g_bhead == 0);
     s_raw = false;
-    for (unsigned k = 0; k < 8; k++) { barcode_sample(4000U + k * 500U); }
+    for (unsigned k = 0; k < 8; k++) { barcode_sample_isr(4000U + k * 500U); }
     assert(g_bhead == 1 && g_bc_t_us[0] == 4000U);
     {   /* CR1: the level bit survives the bitmap ring for every slot. */
         bc_edge_t in = { 0 }, out = { 0 };
@@ -1061,15 +1061,15 @@ int main(void)
     g_sample_raw = 1U;
     bs_init(&g_sampler, 1U, CAR_BARCODE_SCHMITT_K);
     s_raw = false;
-    for (unsigned k = 0; k < 8; k++) { barcode_sample(1000U + k * 500U); }
+    for (unsigned k = 0; k < 8; k++) { barcode_sample_isr(1000U + k * 500U); }
     s_raw = true;
-    for (unsigned k = 0; k < 8; k++) { barcode_sample(5000U + k * 500U); }
+    for (unsigned k = 0; k < 8; k++) { barcode_sample_isr(5000U + k * 500U); }
     assert(g_bhead == 2 && g_bc_t_us[0] == 1000U && g_bc_t_us[1] == 5000U);
     assert(g_sample_min_us == 500U && g_sample_max_us == 500U);
     s_raw = false;
-    barcode_sample(9000U); barcode_sample(9500U);
+    barcode_sample_isr(9000U); barcode_sample_isr(9500U);
     s_raw = true;
-    for (unsigned k = 0; k < 8; k++) { barcode_sample(10000U + k * 500U); }
+    for (unsigned k = 0; k < 8; k++) { barcode_sample_isr(10000U + k * 500U); }
     assert(g_bhead == 2 && g_sample_raw_edges == 4);
     printf("barcode capture: %u real-sample direction/unit cases + incomplete frame passed\n", checks);
     puts("BC2 callback: 4 ms bar captured, 1 ms glitch rejected, timing counters passed");

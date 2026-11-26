@@ -6,7 +6,7 @@
 
 #if !APP_TEST
 static void
-subsystem4_entry (INT code, void * p_context)
+subsystem4_entry_task (INT code, void * p_context)
 {
     app_wait_ready();
     imu_task(code, p_context);
@@ -32,8 +32,8 @@ subsystem4_start (void)
     if (APP_MODE_NORMAL == g_app_mode)
     {
         /* Cast: same object, pointer type adapted to the called API. */
-        ID id_val = app_start_task((FP)subsystem4_entry, CAR_PRI_IMU_TERRAIN,
-                                   0U, "subsystem4");
+        ID id_val = app_start_task((FP)subsystem4_entry_task,
+                                   CAR_PRI_IMU_TERRAIN, 0U, "subsystem4");
         return ((id_val < E_OK) ? id_val : E_OK);
     }
 #endif

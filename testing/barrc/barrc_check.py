@@ -17,6 +17,7 @@ precedence, 3.2 alignment, 4.3.a one entity per file...) are not checked.
 usage: barrc_check.py <repo root> <firmware build log> [--details N]
   The build log is the output of `make NET=lwip MQTT=1 ...` in build_make
   (it contains the exact compile command for every application file).
+  Run once for the normal image and once for a clean TEST=1 build.
 """
 import collections
 import os
@@ -45,10 +46,12 @@ RULES = collections.OrderedDict([
     ('3.5.a', 'Tab character'),
     ('3.6.a', 'CR-LF line ending'),
     ('4.2.a', 'Source file without a header of the same name'),
+    ('4.2.b', 'Header without a matching include guard'),
     ('4.2.c', 'extern variable declared in a header (preferred practice)'),
     ('4.3.c', 'Source file does not include its own header'),
+    ('4.3.f', 'Source file includes another source file'),
     ('5.2.b', 'short or long keyword'),
-    ('5.2.c', 'char used for something other than text'),
+    ('5.2.c', 'Scalar char used for something other than a string'),
     ('5.3.a', 'Bit-field of a signed type'),
     ('5.4.a', 'float/double used'),
     ('6.1.d', 'Function name longer than 31 characters'),
@@ -56,7 +59,7 @@ RULES = collections.OrderedDict([
     ('6.1.f', 'Macro name with lowercase letters'),
     ('6.2.a', 'Function longer than 100 lines'),
     ('6.2.c', 'Function with more than one return (preferred practice)'),
-    ('6.2.e', 'Non-static function not declared in any header'),
+    ('6.2.d', 'Public function not declared in any header'),
     ('6.3.a', 'Function-like macro'),
     ('7.1.d', 'Variable name longer than 31 characters'),
     ('7.1.e', 'Variable name shorter than 3 characters'),
@@ -235,12 +238,21 @@ for path in C_FILES + H_FILES:
 headers = {os.path.splitext(os.path.basename(h))[0] for h in H_FILES}
 for c in C_FILES:
     root = os.path.splitext(os.path.basename(c))[0]
+    source = open(c, encoding='utf-8').read()
     if root not in headers:
         hit('4.2.a', c, 1, root + '.h missing')
-    elif not re.search(r'#include\s+"([^"]*/)?%s\.h"' % re.escape(root), open(c).read()):
+    elif not re.search(r'#include\s+"([^"]*/)?%s\.h"' % re.escape(root), source):
         hit('4.3.c', c, 1, 'does not #include "%s.h"' % root)
+    for no, ln in enumerate(source.splitlines(), 1):
+        if re.match(r'^\s*#\s*include\s+["<][^">]+\.c[">]', ln):
+            hit('4.3.f', c, no, ln)
 for h in H_FILES:
-    for no, ln in enumerate(open(h).read().split('\n'), 1):
+    source = open(h, encoding='utf-8').read()
+    guard = re.match(r'\s*#\s*ifndef\s+([A-Za-z_]\w*)\s*\n\s*#\s*define\s+\1\b',
+                     strip_comments_and_strings(source))
+    if not guard:
+        hit('4.2.b', h, 1, 'missing or mismatched #ifndef / #define')
+    for no, ln in enumerate(source.splitlines(), 1):
         if re.match(r'^\s*(extern|IMPORT)\b(?!\s*"C").*[^)]\s*;\s*(/\*.*)?$', ln) and '(' not in ln:
             hit('4.2.c', h, no, ln)
         m = re.match(r'^\s*#\s*define\s+(\w+)(\()?', ln)
@@ -260,39 +272,42 @@ for c in C_FILES:
 
 # ------------------------------------------------------------------ AST
 cmds = {}
-for line in open(LOG, errors='replace'):
-    m = re.search(r'arm-none-eabi-gcc (.*?) -c -o "[^"]+" "(\.\./app_program/[^"]+\.c)"', line)
+for line in open(LOG, encoding='utf-8-sig', errors='replace'):
+    m = re.search(r'arm-none-eabi-gcc(?:\.exe)? (.*?) -c -o "[^"]+" "(\.\./app_program/[^"]+\.c)"', line)
     if m:
-        cmds[os.path.normpath(os.path.join(BUILD, m.group(2)))] = m.group(1)
+        cmds[os.path.normcase(os.path.normpath(os.path.join(BUILD, m.group(2))))] = m.group(1)
+
+missing = [os.path.relpath(path, ROOT) for path in C_FILES
+           if os.path.normcase(path) not in cmds]
+if missing:
+    sys.exit('Build log lacks compiler commands for ' + ', '.join(missing))
 
 
 def flags_for(path):
-    keep, toks = [], shlex.split(cmds.get(path, ''))
-    i = 0
-    while i < len(toks):
-        t = toks[i]
-        if t.startswith(('-I', '-D', '-std')):
-            keep.append(t if not t.startswith('-I') or os.path.isabs(t[2:])
-                        else '-I' + os.path.normpath(os.path.join(BUILD, t[2:])))
-        i += 1
-    if not keep:
-        keep = ['-I' + APP] + ['-I' + os.path.join(APP, 'subsystem%d' % n) for n in range(1, 6)]
+    keep = []
+    for token in shlex.split(cmds[os.path.normcase(path)]):
+        if token.startswith(('-I', '-D', '-std')):
+            keep.append(token if not token.startswith('-I') or os.path.isabs(token[2:])
+                        else '-I' + os.path.normpath(os.path.join(BUILD, token[2:])))
     return ['-target', 'thumbv6m-none-eabi', '-ffreestanding', '-Wno-everything'] + SYS_INC + keep
 
 
 def _gcc_includes():
     import subprocess
-    inc = []
     try:
-        gcc_inc = subprocess.run(['arm-none-eabi-gcc', '-print-file-name=include'],
-                                 capture_output=True, text=True).stdout.strip()
-        sysroot = subprocess.run(['arm-none-eabi-gcc', '-print-sysroot'],
-                                 capture_output=True, text=True).stdout.strip()
-        inc = [gcc_inc, os.path.join(sysroot, 'include') if sysroot else '/usr/lib/arm-none-eabi/include',
-               '/usr/lib/arm-none-eabi/include']
-    except OSError:
-        pass
-    return ['-isystem' + d for d in inc if d and os.path.isdir(d)]
+        result = subprocess.run(
+            ['arm-none-eabi-gcc', '-mcpu=cortex-m0plus', '-mthumb',
+             '-E', '-v', '-x', 'c', '-'],
+            input='', capture_output=True, text=True, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f'Cannot query arm-none-eabi-gcc include search paths: {error}')
+    _, marker, search = result.stderr.partition('#include <...> search starts here:')
+    paths = [path.strip() for path in search.split('End of search list.', 1)[0].splitlines()
+             if os.path.isdir(path.strip())]
+    if not marker or not paths:
+        sys.exit('ARM compiler did not report its system include paths')
+    return ['-isystem' + os.path.abspath(path) for path in paths]
 
 
 SYS_INC = _gcc_includes()
@@ -502,9 +517,17 @@ def if_depth_else(node, depth, path):
             if_depth(kc, depth + 1, path)
 
 
+parse_errors = []
 for c in C_FILES:
     tu = index.parse(c, args=flags_for(c))
+    errors = [str(diagnostic) for diagnostic in tu.diagnostics
+              if diagnostic.severity >= ci.Diagnostic.Error]
+    if errors:
+        parse_errors.append(os.path.relpath(c, ROOT) + ':\n  ' + '\n  '.join(errors))
     walk(tu.cursor, visit)
+
+if parse_errors:
+    sys.exit('BARR-C AST check incomplete due to parse errors:\n' + '\n'.join(parse_errors))
 
 reported_fn = set()
 for f in func_defs:
@@ -528,7 +551,7 @@ for f in func_defs:
         hit('6.2.c', path, f.location.line, '%s: %d returns' % (f.spelling, len(rets)))
     if f.linkage == ci.LinkageKind.EXTERNAL and f.spelling not in public_protos \
             and f.storage_class != ci.StorageClass.STATIC and path.endswith('.c'):
-        hit('6.2.e', path, f.location.line, f.spelling)
+        hit('6.2.d', path, f.location.line, f.spelling)
     body = [ch for ch in f.get_children() if ch.kind == K.COMPOUND_STMT]
     if body:
         if_depth(body[0], 0, path)
@@ -541,6 +564,7 @@ hits['1.3.b'] = [h for h in hits.get('1.3.b', []) if (h[0], h[1]) not in init_li
 nfiles = len(C_FILES) + len(H_FILES)
 nlines = sum(len(open(p).read().split('\n')) for p in C_FILES + H_FILES)
 print('BARR-C:2018 automated check of app_program/ (%d files, %d lines)' % (nfiles, nlines))
+print(f'Parsed {len(C_FILES)} application translation units with build flags and no AST errors.')
 print('Heuristic: counts are candidates to review, not a proof of (non-)conformance.\n')
 print('%-6s %6s %6s  %s' % ('rule', 'hits', 'files', 'description'))
 for r, d in RULES.items():

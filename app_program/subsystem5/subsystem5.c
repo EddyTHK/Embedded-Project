@@ -8,7 +8,7 @@ ID g_scan_q = 0;
 
 #if !APP_TEST
 static void
-subsystem5_entry (INT code, void * p_context)
+subsystem5_entry_task (INT code, void * p_context)
 {
     app_wait_ready();
     obstacle_task(code, p_context);
@@ -40,7 +40,7 @@ subsystem5_start (void)
     if (APP_MODE_NORMAL == g_app_mode)
     {
         /* Cast: same object, pointer type adapted to the called API. */
-        ID id_val = app_start_task((FP)subsystem5_entry,
+        ID id_val = app_start_task((FP)subsystem5_entry_task,
                                    CAR_PRI_OBSTACLE_MONITOR, 0U, "subsystem5");
         return ((id_val < E_OK) ? id_val : E_OK);
     }

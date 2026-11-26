@@ -1,0 +1,802 @@
+CSC12 BARR-C:2018 candidate inventory, 2026-11-26
+Git baseline dc4d81ae75d0af890f204ecb3b5d5e068dfcad45. See CODE_QUALITY_AUDIT.md for severity and disposition by rule.
+The three runs below use the reviewed source and separate complete Make logs.
+A checker candidate is distinct from a verified violation. The two known false-positive
+groups are designated-initializer braces and separate declarations expanded from TEST_INIT.
+
+NORMAL MQTT
+BARR-C:2018 automated check of app_program/ (87 files, 17400 lines)
+Parsed 39 application translation units with build flags and no AST errors.
+Heuristic: counts are candidates to review, not a proof of (non-)conformance.
+
+rule     hits  files  description
+1.2.a       0      0  Line longer than 80 characters
+1.3.a       0      0  if/else/for/while/do body without braces
+1.3.b       1      1  Brace not alone on its own line
+1.6.a       0      0  Cast without a Cast: comment on its line or the lines above
+1.7.c       0      0  goto used
+1.7.d      21      6  continue used (preferred practice)
+3.3.a       0      0  More than one statement on a line
+3.3.c       0      0  File does not end with an end-of-file comment
+3.5.a       0      0  Tab character
+3.6.a       0      0  CR-LF line ending
+4.2.a       0      0  Source file without a header of the same name
+4.2.b       0      0  Header without a matching include guard
+4.2.c      14      3  extern variable declared in a header (preferred practice)
+4.3.c       0      0  Source file does not include its own header
+4.3.f       0      0  Source file includes another source file
+5.2.b       0      0  short or long keyword
+5.2.c       7      7  Scalar char used for something other than a string
+5.3.a       0      0  Bit-field of a signed type
+5.4.a       0      0  float/double used
+6.1.d       0      0  Function name longer than 31 characters
+6.1.e       0      0  Function name with uppercase letters
+6.1.f       0      0  Macro name with lowercase letters
+6.2.a      27     13  Function longer than 100 lines
+6.2.c      72     22  Function with more than one return (preferred practice)
+6.2.d       0      0  Public function not declared in any header
+6.3.a       6      4  Function-like macro
+7.1.d       0      0  Variable name longer than 31 characters
+7.1.e       0      0  Variable name shorter than 3 characters
+7.1.f       0      0  Variable name with uppercase letters
+7.1.j       0      0  File-scope variable not starting with g
+7.1.k       0      0  Pointer variable/parameter not starting with p
+7.1.m       0      0  bool variable/parameter not starting with b
+8.1.a       0      0  Several variables in one declaration (comma)
+8.2.b      43     12  if/else nested deeper than two levels
+8.2.c       0      0  Assignment inside an if condition
+8.2.d       0      0  if ... else if chain without a final else
+8.3.b       0      0  switch without default
+8.4.c       0      0  Infinite loop not written as for (;;)
+8.5.b       0      0  abort/exit/setjmp/longjmp used
+8.6.a       0      0  Constant on the right of ==
+
+Total candidate findings: 191
+
+=== Examples (first 999 per rule) ===
+
+[1.3.b] Brace not alone on its own line
+  app_program/subsystem5/subsystem5_test.c:58  .margin_mm    = 80 };
+
+[1.7.d] continue used (preferred practice)
+  app_program/mission_task.c:363  continue;
+  app_program/subsystem3/code39.c:274  continue;
+  app_program/subsystem3/code39.c:382  continue;
+  app_program/subsystem3/code39.c:478  continue;
+  app_program/subsystem3/code39.c:540  continue;
+  app_program/subsystem3/code39.c:546  continue;
+  app_program/subsystem3/code39.c:561  continue;
+  app_program/subsystem3/code39.c:567  continue;
+  app_program/subsystem3/code39.c:576  continue;
+  app_program/subsystem3/line_task.c:1096  continue;
+  app_program/subsystem3/line_task.c:1123  continue;
+  app_program/subsystem3/line_task.c:1181  continue;
+  app_program/subsystem4/imu_task.c:275  continue;
+  app_program/subsystem4/imu_task.c:293  continue;
+  app_program/subsystem4/imu_task.c:370  continue;
+  app_program/subsystem5/obstacle_logic.c:215  continue;
+  app_program/subsystem5/obstacle_logic.c:394  continue;
+  app_program/subsystem5/obstacle_logic.c:524  continue;
+  app_program/subsystem5/obstacle_logic.c:534  continue;
+  app_program/subsystem5/obstacle_task.c:272  continue; /* edge beyond the sweep */
+  app_program/subsystem5/obstacle_task.c:620  continue;
+
+[4.2.c] extern variable declared in a header (preferred practice)
+  app_program/app.h:72  extern app_mode_t g_app_mode;
+  app_program/car_ipc.h:15  extern ID g_mission_q; /* all subsystems -> Mission Controller     */
+  app_program/car_ipc.h:17  extern ID g_scan_q;    /* Mission Controller -> Obstacle Handling   */
+  app_program/car_ipc.h:18  extern volatile uint32_t g_ipc_drops;
+  app_program/car_status.h:25  extern volatile uint32_t g_barcode_map; /* MQTT runtime mapping, zero at boot */
+  app_program/car_status.h:30  extern volatile uint32_t g_sys_status;    /* multi-writer: car_atomic.h  */
+  app_program/car_status.h:31  extern volatile uint32_t g_motion_word;   /* writer: motion task         */
+  app_program/car_status.h:32  extern volatile int32_t  g_enc_l;         /* writer: encoder ISR         */
+  app_program/car_status.h:33  extern volatile int32_t  g_enc_r;         /* writer: encoder ISR         */
+  app_program/car_status.h:34  extern volatile uint32_t g_distance_mm;   /* writer: motion task         */
+  app_program/car_status.h:35  extern volatile uint32_t g_line_word;     /* writer: line task           */
+  app_program/car_status.h:36  extern volatile uint32_t g_terrain_word;  /* writer: IMU task            */
+  app_program/car_status.h:37  extern volatile uint32_t g_obstacle_word; /* writer: obstacle tasks      */
+  app_program/car_status.h:38  extern volatile uint32_t g_steer_word;    /* writer: line task           */
+
+[5.2.c] Scalar char used for something other than a string
+  app_program/mission_fsm.h:42  char    finish_symbol;       /* 0 = none */
+  app_program/mission_fsm.c:2745  char sym = (p_n->symbol < 43U)
+  app_program/barcode_map.h:55  barcode_map_lookup (char symbol)
+  app_program/subsystem3/code39.h:61  uint8_t code39_index(char c_val);
+  app_program/subsystem3/code39.c:34  code39_index (char c_val)
+  app_program/subsystem3/line_task.h:16  nav_cmd_t line_symbol_to_cmd(char symbol);
+  app_program/subsystem3/line_task.c:363  line_symbol_to_cmd (char symbol)
+
+[6.2.a] Function longer than 100 lines
+  app_program/app_main.c:29  usermain: 109 lines
+  app_program/mission_fsm.c:439  rejoin_line: 132 lines
+  app_program/mission_fsm.c:918  handle_look: 128 lines
+  app_program/mission_fsm.c:1212  trap_next: 181 lines
+  app_program/mission_fsm.c:1643  peek_tick: 115 lines
+  app_program/mission_fsm.c:1766  probe_tick: 119 lines
+  app_program/mission_fsm.c:1886  fast_plan: 130 lines
+  app_program/mission_fsm.c:2017  fast_tick: 329 lines
+  app_program/mission_fsm.c:2407  plan_bypass: 254 lines
+  app_program/mission_fsm.c:2935  sequence_done: 110 lines
+  app_program/mission_fsm.c:3149  on_nav: 142 lines
+  app_program/mission_fsm.c:3402  mission_step: 796 lines
+  app_program/mission_task.c:152  report: 146 lines
+  app_program/mission_task.c:299  mission_task: 108 lines
+  app_program/subsystem1/car_net.c:241  car_net_poll: 102 lines
+  app_program/subsystem2/motion_ctrl.c:399  motion_ctrl_step: 158 lines
+  app_program/subsystem2/motion_task.c:96  motion_task: 109 lines
+  app_program/subsystem3/code39.c:56  classify: 136 lines
+  app_program/subsystem3/line_logic.c:23  line_logic_step: 202 lines
+  app_program/subsystem3/line_task.c:494  process_code: 263 lines
+  app_program/subsystem3/line_task.c:896  line_task: 328 lines
+  app_program/subsystem4/imu_task.c:218  imu_task: 227 lines
+  app_program/subsystem4/terrain.c:267  hump_step: 171 lines
+  app_program/subsystem4/terrain.c:682  terrain_step: 119 lines
+  app_program/subsystem5/obstacle_logic.c:164  obs_profile: 475 lines
+  app_program/subsystem5/obstacle_task.c:189  do_scan_fast: 140 lines
+  app_program/subsystem5/obstacle_task.c:521  obstacle_task: 153 lines
+
+[6.2.c] Function with more than one return (preferred practice)
+  app_program/app_runtime.c:14  app_create_queue: 2 returns
+  app_program/app_runtime.c:33  app_start_task: 3 returns
+  app_program/drv_gpio.c:148  hal_sample_clock_init: 3 returns
+  app_program/drv_gpio.c:240  hal_gpio_take_edges: 2 returns
+  app_program/drv_gpio.c:330  hal_gpio_irq_attach: 2 returns
+  app_program/mission_fsm.c:197  odo_near_line: 2 returns
+  app_program/mission_fsm.c:212  odo_turn_to: 2 returns
+  app_program/mission_fsm.c:604  odo_return_gate: 3 returns
+  app_program/mission_fsm.c:713  verify_tick: 2 returns
+  app_program/mission_fsm.c:887  pass_drift_deg: 3 returns
+  app_program/mission_fsm.c:1212  trap_next: 3 returns
+  app_program/mission_fsm.c:1473  lbw_side_done: 4 returns
+  app_program/mission_fsm.c:1589  lbw_tick: 4 returns
+  app_program/mission_fsm.c:1643  peek_tick: 5 returns
+  app_program/mission_fsm.c:1766  probe_tick: 6 returns
+  app_program/mission_fsm.c:1886  fast_plan: 3 returns
+  app_program/mission_fsm.c:2017  fast_tick: 3 returns
+  app_program/mission_fsm.c:2742  handle_barcode: 3 returns
+  app_program/mission_fsm.c:2792  capture_right_tape: 5 returns
+  app_program/mission_fsm.c:2882  junction_recovery_tick: 3 returns
+  app_program/mission_fsm.c:3075  on_motion: 5 returns
+  app_program/mission_fsm.c:3149  on_nav: 2 returns
+  app_program/mission_lifecycle.c:27  app_mission_start: 2 returns
+  app_program/subsystem1/bitpack.c:90  bitpack_get: 2 returns
+  app_program/subsystem1/car_net.c:135  on_incoming_data: 3 returns
+  app_program/subsystem1/car_net.c:180  start_mqtt: 2 returns
+  app_program/subsystem1/subsystem1.c:23  subsystem1_start: 2 returns
+  app_program/subsystem1/telem_codec.c:66  telem_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:118  telem_decode: 3 returns
+  app_program/subsystem1/telem_codec.c:173  heartbeat_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:196  heartbeat_decode: 3 returns
+  app_program/subsystem1/telem_codec.c:231  command_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:254  command_decode: 4 returns
+  app_program/subsystem2/motion_ctrl.c:103  motion_ctrl_command: 2 returns
+  app_program/subsystem2/motion_ctrl.c:211  compute_desired: 5 returns
+  app_program/subsystem2/motion_ctrl.c:309  wheel_pi: 2 returns
+  app_program/subsystem2/subsystem2.c:19  subsystem2_init: 3 returns
+  app_program/subsystem2/subsystem2.c:37  subsystem2_start: 2 returns
+  app_program/subsystem3/code39.c:34  code39_index: 2 returns
+  app_program/subsystem3/code39.c:56  classify: 5 returns
+  app_program/subsystem3/code39.c:241  decode_direction: 5 returns
+  app_program/subsystem3/code39.c:302  code39_glitch_limit: 3 returns
+  app_program/subsystem3/code39.c:401  code39_decode_scan: 5 returns
+  app_program/subsystem3/code39.c:496  code39_decode: 2 returns
+  app_program/subsystem3/code39.c:514  code39_probe_letter: 4 returns
+  app_program/subsystem3/code39.c:598  code39_find_letter: 2 returns
+  app_program/subsystem3/edge_filter.c:27  ef_feed: 2 returns
+  app_program/subsystem3/edge_filter.c:54  ef_poll: 2 returns
+  app_program/subsystem3/edge_filter.c:73  bs_sample: 2 returns
+  app_program/subsystem3/line_logic.c:23  line_logic_step: 4 returns
+  app_program/subsystem3/line_logic.c:254  junction_step: 2 returns
+  app_program/subsystem3/line_task.c:494  process_code: 6 returns
+  app_program/subsystem3/line_task.c:761  capture_end_reason: 4 returns
+  app_program/subsystem3/line_task.c:825  discard_scan_edges: 2 returns
+  app_program/subsystem3/line_task.c:844  scan_follow_steering: 4 returns
+  app_program/subsystem3/subsystem3.c:24  subsystem3_init: 2 returns
+  app_program/subsystem3/subsystem3.c:36  subsystem3_start: 3 returns
+  app_program/subsystem4/drv_lsm303.c:49  lsm303_init: 3 returns
+  app_program/subsystem4/drv_lsm303.c:76  lsm303_read_accel: 2 returns
+  app_program/subsystem4/drv_lsm303.c:102  lsm303_read_mag: 2 returns
+  app_program/subsystem4/subsystem4.c:29  subsystem4_start: 2 returns
+  app_program/subsystem4/terrain.c:69  terrain_atan2_ddeg: 2 returns
+  app_program/subsystem4/terrain.c:178  finish: 2 returns
+  app_program/subsystem4/terrain.c:267  hump_step: 5 returns
+  app_program/subsystem4/terrain.c:571  lift_step: 4 returns
+  app_program/subsystem4/terrain.c:632  terrain_relevel: 3 returns
+  app_program/subsystem4/terrain.c:682  terrain_step: 2 returns
+  app_program/subsystem5/drv_obstacle.c:63  obstacle_ping_cm: 2 returns
+  app_program/subsystem5/obstacle_logic.c:164  obs_profile: 2 returns
+  app_program/subsystem5/obstacle_task.c:131  scan_ping_at: 3 returns
+  app_program/subsystem5/subsystem5.c:19  subsystem5_init: 3 returns
+  app_program/subsystem5/subsystem5.c:37  subsystem5_start: 2 returns
+
+[6.3.a] Function-like macro
+  app_program/car_config.h:168  #define CAR_MM(real_mm)        ((((real_mm) * 2500) + 700) / 1400)
+  app_program/car_pins.h:67  #define CAR_PIN_BIT(pin) (1UL << (pin))
+  app_program/car_types.h:33  #define CAR_BITS_FOR(max)                                                      /
+  app_program/test_report.h:25  #define TEST_INIT()                                                            /
+  app_program/test_report.h:29  #define TEST_CHECK(id, cond, desc)                                             /
+  app_program/test_report.h:45  #define TEST_SUMMARY(name)                                                     /
+
+[8.2.b] if/else nested deeper than two levels
+  app_program/mission_fsm.c:1673  if ((cm_val > 0U) && (cm_val <= (uint16_t)CAR_PEEK_SEE_CM))
+  app_program/mission_fsm.c:2093  if ((err * (int32_t)p_m->byp_dir) < 0)
+  app_program/mission_fsm.c:2099  if (((err > 30) || (err < -30)) &&
+  app_program/mission_fsm.c:2143  if (y2_val > p_m->fp_y[2])
+  app_program/mission_fsm.c:3179  if (scan_slowdown(p_m) &&
+  app_program/mission_fsm.c:3649  if (!p_m->side_seen)
+  app_program/mission_fsm.c:3681  if ((p_m->side_lost_n >= (uint8_t)CAR_TRAP_SIDE_LOST_N) &&
+  app_program/mission_fsm.c:3710  if (p_m->side_none_n >= (uint8_t)CAR_TRAP_SIDE_LOST_N)
+  app_program/mission_fsm.c:3930  if (!p_m->trend_set)
+  app_program/mission_fsm.c:4002  if (err >= 3)
+  app_program/mission_task.c:213  if (DEPTH_MEASURED == g_fsm.byp_depth_kind)
+  app_program/subsystem1/car_net.c:157  if ((BARCODE_MAP_FRAME_BYTES == g_map_len) &&
+  app_program/subsystem2/motion_ctrl.c:449  if (p_in->fast_bend_entry &&
+  app_program/subsystem3/code39.c:156  if ((wide_min * 10U) < (narrow_max * AGREED_RATIO_X10))
+  app_program/subsystem3/code39.c:159  if (!b_payload || (colour != 0U) ||
+  app_program/subsystem3/code39.c:167  if ((1U == colour) && b_compressed_bar)
+  app_program/subsystem3/code39.c:348  if (value < narrow_min[colour])
+  app_program/subsystem3/code39.c:352  if (value > narrow_max[colour])
+  app_program/subsystem3/edge_filter.c:35  if (p_raw->level == p_f->committed)
+  app_program/subsystem3/line_logic.c:43  if (p_l->lost)
+  app_program/subsystem3/line_logic.c:52  if (!b_left_black)
+  app_program/subsystem3/line_logic.c:54  if (dt_ms > 0)
+  app_program/subsystem3/line_logic.c:67  if ((!p_l->lost) && (p_l->missing_ms >= p_l->cfg.lost_ms))
+  app_program/subsystem3/line_logic.c:72  if ((dt_ms <= 0) || p_l->lost ||
+  app_program/subsystem3/line_logic.c:80  if ((!p_l->lost) && (p_l->cfg.steer_release_ms > 0) &&
+  app_program/subsystem3/line_logic.c:93  if ((dt_ms <= 0) || p_l->lost || (hold_remaining <= 0))
+  app_program/subsystem3/line_logic.c:100  if (hold_remaining < BEND_HOLD_FADE_MS)
+  app_program/subsystem3/line_logic.c:106  if (((held > 0) && (held > p_l->steer)) ||
+  app_program/subsystem3/line_task.c:147  if (raw == g_raw_level)
+  app_program/subsystem3/line_task.c:159  if ((h_val - g_raw_tail) < RAW_MASK)
+  app_program/subsystem3/line_task.c:583  if (b_ok)
+  app_program/subsystem3/line_task.c:608  if (b_ok && (1U == res.length) &&
+  app_program/subsystem3/line_task.c:624  if (!b_ok)
+  app_program/subsystem3/line_task.c:658  if (frame.stage != CODE39_WAIT_START)
+  app_program/subsystem3/line_task.c:661  if ((candidate != g_frame_first) ||
+  app_program/subsystem3/line_task.c:674  if (num >= (MAX_ELEMENTS - 2U))
+  app_program/subsystem3/line_task.c:684  if (num >= (MAX_ELEMENTS - 2U))
+  app_program/subsystem3/line_task.c:1177  if (process_code(head, ir_val, false,
+  app_program/subsystem3/line_task.c:1199  if (b_damaged)
+  app_program/subsystem4/imu_task.c:260  if (gb_imu_ok)
+  app_program/subsystem4/terrain.c:281  if (p_t->confirm_cnt >= p_c->confirm)
+  app_program/subsystem5/obstacle_logic.c:323  if (e_val < best_e)
+  app_program/subsystem5/obstacle_task.c:582  if (req.aim != 0U)
+
+DIAGNOSTIC MQTT
+BARR-C:2018 automated check of app_program/ (87 files, 17400 lines)
+Parsed 39 application translation units with build flags and no AST errors.
+Heuristic: counts are candidates to review, not a proof of (non-)conformance.
+
+rule     hits  files  description
+1.2.a       0      0  Line longer than 80 characters
+1.3.a       0      0  if/else/for/while/do body without braces
+1.3.b       0      0  Brace not alone on its own line
+1.6.a       0      0  Cast without a Cast: comment on its line or the lines above
+1.7.c       0      0  goto used
+1.7.d      21      6  continue used (preferred practice)
+3.3.a       0      0  More than one statement on a line
+3.3.c       0      0  File does not end with an end-of-file comment
+3.5.a       0      0  Tab character
+3.6.a       0      0  CR-LF line ending
+4.2.a       0      0  Source file without a header of the same name
+4.2.b       0      0  Header without a matching include guard
+4.2.c      14      3  extern variable declared in a header (preferred practice)
+4.3.c       0      0  Source file does not include its own header
+4.3.f       0      0  Source file includes another source file
+5.2.b       0      0  short or long keyword
+5.2.c       8      8  Scalar char used for something other than a string
+5.3.a       0      0  Bit-field of a signed type
+5.4.a       0      0  float/double used
+6.1.d       0      0  Function name longer than 31 characters
+6.1.e       0      0  Function name with uppercase letters
+6.1.f       0      0  Macro name with lowercase letters
+6.2.a      30     16  Function longer than 100 lines
+6.2.c      65     18  Function with more than one return (preferred practice)
+6.2.d       0      0  Public function not declared in any header
+6.3.a       6      4  Function-like macro
+7.1.d       0      0  Variable name longer than 31 characters
+7.1.e       0      0  Variable name shorter than 3 characters
+7.1.f       0      0  Variable name with uppercase letters
+7.1.j       0      0  File-scope variable not starting with g
+7.1.k       0      0  Pointer variable/parameter not starting with p
+7.1.m       0      0  bool variable/parameter not starting with b
+8.1.a       5      5  Several variables in one declaration (comma)
+8.2.b      43     12  if/else nested deeper than two levels
+8.2.c       0      0  Assignment inside an if condition
+8.2.d       0      0  if ... else if chain without a final else
+8.3.b       0      0  switch without default
+8.4.c       0      0  Infinite loop not written as for (;;)
+8.5.b       0      0  abort/exit/setjmp/longjmp used
+8.6.a       0      0  Constant on the right of ==
+
+Total candidate findings: 192
+
+=== Examples (first 999 per rule) ===
+
+[1.7.d] continue used (preferred practice)
+  app_program/mission_task.c:363  continue;
+  app_program/subsystem3/code39.c:274  continue;
+  app_program/subsystem3/code39.c:382  continue;
+  app_program/subsystem3/code39.c:478  continue;
+  app_program/subsystem3/code39.c:540  continue;
+  app_program/subsystem3/code39.c:546  continue;
+  app_program/subsystem3/code39.c:561  continue;
+  app_program/subsystem3/code39.c:567  continue;
+  app_program/subsystem3/code39.c:576  continue;
+  app_program/subsystem3/line_task.c:1096  continue;
+  app_program/subsystem3/line_task.c:1123  continue;
+  app_program/subsystem3/line_task.c:1181  continue;
+  app_program/subsystem4/imu_task.c:275  continue;
+  app_program/subsystem4/imu_task.c:293  continue;
+  app_program/subsystem4/imu_task.c:370  continue;
+  app_program/subsystem5/obstacle_logic.c:215  continue;
+  app_program/subsystem5/obstacle_logic.c:394  continue;
+  app_program/subsystem5/obstacle_logic.c:524  continue;
+  app_program/subsystem5/obstacle_logic.c:534  continue;
+  app_program/subsystem5/obstacle_task.c:272  continue; /* edge beyond the sweep */
+  app_program/subsystem5/obstacle_task.c:620  continue;
+
+[4.2.c] extern variable declared in a header (preferred practice)
+  app_program/app.h:72  extern app_mode_t g_app_mode;
+  app_program/car_ipc.h:15  extern ID g_mission_q; /* all subsystems -> Mission Controller     */
+  app_program/car_ipc.h:17  extern ID g_scan_q;    /* Mission Controller -> Obstacle Handling   */
+  app_program/car_ipc.h:18  extern volatile uint32_t g_ipc_drops;
+  app_program/car_status.h:25  extern volatile uint32_t g_barcode_map; /* MQTT runtime mapping, zero at boot */
+  app_program/car_status.h:30  extern volatile uint32_t g_sys_status;    /* multi-writer: car_atomic.h  */
+  app_program/car_status.h:31  extern volatile uint32_t g_motion_word;   /* writer: motion task         */
+  app_program/car_status.h:32  extern volatile int32_t  g_enc_l;         /* writer: encoder ISR         */
+  app_program/car_status.h:33  extern volatile int32_t  g_enc_r;         /* writer: encoder ISR         */
+  app_program/car_status.h:34  extern volatile uint32_t g_distance_mm;   /* writer: motion task         */
+  app_program/car_status.h:35  extern volatile uint32_t g_line_word;     /* writer: line task           */
+  app_program/car_status.h:36  extern volatile uint32_t g_terrain_word;  /* writer: IMU task            */
+  app_program/car_status.h:37  extern volatile uint32_t g_obstacle_word; /* writer: obstacle tasks      */
+  app_program/car_status.h:38  extern volatile uint32_t g_steer_word;    /* writer: line task           */
+
+[5.2.c] Scalar char used for something other than a string
+  app_program/mission_fsm.h:42  char    finish_symbol;       /* 0 = none */
+  app_program/mission_fsm.c:2745  char sym = (p_n->symbol < 43U)
+  app_program/barcode_map.h:55  barcode_map_lookup (char symbol)
+  app_program/subsystem3/code39.h:61  uint8_t code39_index(char c_val);
+  app_program/subsystem3/code39.c:34  code39_index (char c_val)
+  app_program/subsystem3/line_task.h:16  nav_cmd_t line_symbol_to_cmd(char symbol);
+  app_program/subsystem3/line_task.c:363  line_symbol_to_cmd (char symbol)
+  app_program/subsystem3/subsystem3_test.c:89  char            letter;
+
+[6.2.a] Function longer than 100 lines
+  app_program/app_main.c:29  usermain: 109 lines
+  app_program/mission_fsm.c:439  rejoin_line: 132 lines
+  app_program/mission_fsm.c:918  handle_look: 128 lines
+  app_program/mission_fsm.c:1212  trap_next: 181 lines
+  app_program/mission_fsm.c:1643  peek_tick: 115 lines
+  app_program/mission_fsm.c:1766  probe_tick: 119 lines
+  app_program/mission_fsm.c:1886  fast_plan: 130 lines
+  app_program/mission_fsm.c:2017  fast_tick: 329 lines
+  app_program/mission_fsm.c:2407  plan_bypass: 254 lines
+  app_program/mission_fsm.c:2935  sequence_done: 110 lines
+  app_program/mission_fsm.c:3149  on_nav: 142 lines
+  app_program/mission_fsm.c:3402  mission_step: 796 lines
+  app_program/mission_task.c:152  report: 146 lines
+  app_program/mission_task.c:299  mission_task: 108 lines
+  app_program/subsystem1/car_net.c:241  car_net_poll: 102 lines
+  app_program/subsystem1/subsystem1_test.c:17  subsystem1_test: 138 lines
+  app_program/subsystem2/motion_ctrl.c:399  motion_ctrl_step: 158 lines
+  app_program/subsystem2/motion_task.c:96  motion_task: 109 lines
+  app_program/subsystem2/subsystem2_test.c:35  subsystem2_test: 110 lines
+  app_program/subsystem3/code39.c:56  classify: 136 lines
+  app_program/subsystem3/line_logic.c:23  line_logic_step: 202 lines
+  app_program/subsystem3/line_task.c:494  process_code: 263 lines
+  app_program/subsystem3/line_task.c:896  line_task: 328 lines
+  app_program/subsystem3/subsystem3_test.c:78  subsystem3_test: 115 lines
+  app_program/subsystem4/imu_task.c:218  imu_task: 227 lines
+  app_program/subsystem4/terrain.c:267  hump_step: 171 lines
+  app_program/subsystem4/terrain.c:682  terrain_step: 119 lines
+  app_program/subsystem5/obstacle_logic.c:164  obs_profile: 475 lines
+  app_program/subsystem5/obstacle_task.c:189  do_scan_fast: 140 lines
+  app_program/subsystem5/obstacle_task.c:521  obstacle_task: 153 lines
+
+[6.2.c] Function with more than one return (preferred practice)
+  app_program/app_runtime.c:14  app_create_queue: 2 returns
+  app_program/app_runtime.c:33  app_start_task: 3 returns
+  app_program/drv_gpio.c:148  hal_sample_clock_init: 3 returns
+  app_program/drv_gpio.c:240  hal_gpio_take_edges: 2 returns
+  app_program/drv_gpio.c:330  hal_gpio_irq_attach: 2 returns
+  app_program/mission_fsm.c:197  odo_near_line: 2 returns
+  app_program/mission_fsm.c:212  odo_turn_to: 2 returns
+  app_program/mission_fsm.c:604  odo_return_gate: 3 returns
+  app_program/mission_fsm.c:713  verify_tick: 2 returns
+  app_program/mission_fsm.c:887  pass_drift_deg: 3 returns
+  app_program/mission_fsm.c:1212  trap_next: 3 returns
+  app_program/mission_fsm.c:1473  lbw_side_done: 4 returns
+  app_program/mission_fsm.c:1589  lbw_tick: 4 returns
+  app_program/mission_fsm.c:1643  peek_tick: 5 returns
+  app_program/mission_fsm.c:1766  probe_tick: 6 returns
+  app_program/mission_fsm.c:1886  fast_plan: 3 returns
+  app_program/mission_fsm.c:2017  fast_tick: 3 returns
+  app_program/mission_fsm.c:2742  handle_barcode: 3 returns
+  app_program/mission_fsm.c:2792  capture_right_tape: 5 returns
+  app_program/mission_fsm.c:2882  junction_recovery_tick: 3 returns
+  app_program/mission_fsm.c:3075  on_motion: 5 returns
+  app_program/mission_fsm.c:3149  on_nav: 2 returns
+  app_program/subsystem1/bitpack.c:90  bitpack_get: 2 returns
+  app_program/subsystem1/car_net.c:135  on_incoming_data: 3 returns
+  app_program/subsystem1/car_net.c:180  start_mqtt: 2 returns
+  app_program/subsystem1/telem_codec.c:66  telem_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:118  telem_decode: 3 returns
+  app_program/subsystem1/telem_codec.c:173  heartbeat_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:196  heartbeat_decode: 3 returns
+  app_program/subsystem1/telem_codec.c:231  command_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:254  command_decode: 4 returns
+  app_program/subsystem2/motion_ctrl.c:103  motion_ctrl_command: 2 returns
+  app_program/subsystem2/motion_ctrl.c:211  compute_desired: 5 returns
+  app_program/subsystem2/motion_ctrl.c:309  wheel_pi: 2 returns
+  app_program/subsystem2/subsystem2.c:19  subsystem2_init: 2 returns
+  app_program/subsystem3/code39.c:34  code39_index: 2 returns
+  app_program/subsystem3/code39.c:56  classify: 5 returns
+  app_program/subsystem3/code39.c:241  decode_direction: 5 returns
+  app_program/subsystem3/code39.c:302  code39_glitch_limit: 3 returns
+  app_program/subsystem3/code39.c:401  code39_decode_scan: 5 returns
+  app_program/subsystem3/code39.c:496  code39_decode: 2 returns
+  app_program/subsystem3/code39.c:514  code39_probe_letter: 4 returns
+  app_program/subsystem3/code39.c:598  code39_find_letter: 2 returns
+  app_program/subsystem3/edge_filter.c:27  ef_feed: 2 returns
+  app_program/subsystem3/edge_filter.c:54  ef_poll: 2 returns
+  app_program/subsystem3/edge_filter.c:73  bs_sample: 2 returns
+  app_program/subsystem3/line_logic.c:23  line_logic_step: 4 returns
+  app_program/subsystem3/line_logic.c:254  junction_step: 2 returns
+  app_program/subsystem3/line_task.c:494  process_code: 6 returns
+  app_program/subsystem3/line_task.c:761  capture_end_reason: 4 returns
+  app_program/subsystem3/line_task.c:825  discard_scan_edges: 2 returns
+  app_program/subsystem3/line_task.c:844  scan_follow_steering: 4 returns
+  app_program/subsystem4/drv_lsm303.c:49  lsm303_init: 3 returns
+  app_program/subsystem4/drv_lsm303.c:76  lsm303_read_accel: 2 returns
+  app_program/subsystem4/drv_lsm303.c:102  lsm303_read_mag: 2 returns
+  app_program/subsystem4/terrain.c:69  terrain_atan2_ddeg: 2 returns
+  app_program/subsystem4/terrain.c:178  finish: 2 returns
+  app_program/subsystem4/terrain.c:267  hump_step: 5 returns
+  app_program/subsystem4/terrain.c:571  lift_step: 4 returns
+  app_program/subsystem4/terrain.c:632  terrain_relevel: 3 returns
+  app_program/subsystem4/terrain.c:682  terrain_step: 2 returns
+  app_program/subsystem5/drv_obstacle.c:63  obstacle_ping_cm: 2 returns
+  app_program/subsystem5/obstacle_logic.c:164  obs_profile: 2 returns
+  app_program/subsystem5/obstacle_task.c:131  scan_ping_at: 3 returns
+  app_program/subsystem5/subsystem5.c:19  subsystem5_init: 2 returns
+
+[6.3.a] Function-like macro
+  app_program/car_config.h:168  #define CAR_MM(real_mm)        ((((real_mm) * 2500) + 700) / 1400)
+  app_program/car_pins.h:67  #define CAR_PIN_BIT(pin) (1UL << (pin))
+  app_program/car_types.h:33  #define CAR_BITS_FOR(max)                                                      /
+  app_program/test_report.h:25  #define TEST_INIT()                                                            /
+  app_program/test_report.h:29  #define TEST_CHECK(id, cond, desc)                                             /
+  app_program/test_report.h:45  #define TEST_SUMMARY(name)                                                     /
+
+[8.1.a] Several variables in one declaration (comma)
+  app_program/subsystem1/subsystem1_test.c:19  TEST_INIT();
+  app_program/subsystem2/subsystem2_test.c:37  TEST_INIT();
+  app_program/subsystem3/subsystem3_test.c:80  TEST_INIT();
+  app_program/subsystem4/subsystem4_test.c:49  TEST_INIT();
+  app_program/subsystem5/subsystem5_test.c:53  TEST_INIT();
+
+[8.2.b] if/else nested deeper than two levels
+  app_program/mission_fsm.c:1673  if ((cm_val > 0U) && (cm_val <= (uint16_t)CAR_PEEK_SEE_CM))
+  app_program/mission_fsm.c:2093  if ((err * (int32_t)p_m->byp_dir) < 0)
+  app_program/mission_fsm.c:2099  if (((err > 30) || (err < -30)) &&
+  app_program/mission_fsm.c:2143  if (y2_val > p_m->fp_y[2])
+  app_program/mission_fsm.c:3179  if (scan_slowdown(p_m) &&
+  app_program/mission_fsm.c:3649  if (!p_m->side_seen)
+  app_program/mission_fsm.c:3681  if ((p_m->side_lost_n >= (uint8_t)CAR_TRAP_SIDE_LOST_N) &&
+  app_program/mission_fsm.c:3710  if (p_m->side_none_n >= (uint8_t)CAR_TRAP_SIDE_LOST_N)
+  app_program/mission_fsm.c:3930  if (!p_m->trend_set)
+  app_program/mission_fsm.c:4002  if (err >= 3)
+  app_program/mission_task.c:213  if (DEPTH_MEASURED == g_fsm.byp_depth_kind)
+  app_program/subsystem1/car_net.c:157  if ((BARCODE_MAP_FRAME_BYTES == g_map_len) &&
+  app_program/subsystem2/motion_ctrl.c:449  if (p_in->fast_bend_entry &&
+  app_program/subsystem3/code39.c:156  if ((wide_min * 10U) < (narrow_max * AGREED_RATIO_X10))
+  app_program/subsystem3/code39.c:159  if (!b_payload || (colour != 0U) ||
+  app_program/subsystem3/code39.c:167  if ((1U == colour) && b_compressed_bar)
+  app_program/subsystem3/code39.c:348  if (value < narrow_min[colour])
+  app_program/subsystem3/code39.c:352  if (value > narrow_max[colour])
+  app_program/subsystem3/edge_filter.c:35  if (p_raw->level == p_f->committed)
+  app_program/subsystem3/line_logic.c:43  if (p_l->lost)
+  app_program/subsystem3/line_logic.c:52  if (!b_left_black)
+  app_program/subsystem3/line_logic.c:54  if (dt_ms > 0)
+  app_program/subsystem3/line_logic.c:67  if ((!p_l->lost) && (p_l->missing_ms >= p_l->cfg.lost_ms))
+  app_program/subsystem3/line_logic.c:72  if ((dt_ms <= 0) || p_l->lost ||
+  app_program/subsystem3/line_logic.c:80  if ((!p_l->lost) && (p_l->cfg.steer_release_ms > 0) &&
+  app_program/subsystem3/line_logic.c:93  if ((dt_ms <= 0) || p_l->lost || (hold_remaining <= 0))
+  app_program/subsystem3/line_logic.c:100  if (hold_remaining < BEND_HOLD_FADE_MS)
+  app_program/subsystem3/line_logic.c:106  if (((held > 0) && (held > p_l->steer)) ||
+  app_program/subsystem3/line_task.c:147  if (raw == g_raw_level)
+  app_program/subsystem3/line_task.c:159  if ((h_val - g_raw_tail) < RAW_MASK)
+  app_program/subsystem3/line_task.c:583  if (b_ok)
+  app_program/subsystem3/line_task.c:608  if (b_ok && (1U == res.length) &&
+  app_program/subsystem3/line_task.c:624  if (!b_ok)
+  app_program/subsystem3/line_task.c:658  if (frame.stage != CODE39_WAIT_START)
+  app_program/subsystem3/line_task.c:661  if ((candidate != g_frame_first) ||
+  app_program/subsystem3/line_task.c:674  if (num >= (MAX_ELEMENTS - 2U))
+  app_program/subsystem3/line_task.c:684  if (num >= (MAX_ELEMENTS - 2U))
+  app_program/subsystem3/line_task.c:1177  if (process_code(head, ir_val, false,
+  app_program/subsystem3/line_task.c:1199  if (b_damaged)
+  app_program/subsystem4/imu_task.c:260  if (gb_imu_ok)
+  app_program/subsystem4/terrain.c:281  if (p_t->confirm_cnt >= p_c->confirm)
+  app_program/subsystem5/obstacle_logic.c:323  if (e_val < best_e)
+  app_program/subsystem5/obstacle_task.c:582  if (req.aim != 0U)
+
+NORMAL OFFLINE
+BARR-C:2018 automated check of app_program/ (87 files, 17400 lines)
+Parsed 39 application translation units with build flags and no AST errors.
+Heuristic: counts are candidates to review, not a proof of (non-)conformance.
+
+rule     hits  files  description
+1.2.a       0      0  Line longer than 80 characters
+1.3.a       0      0  if/else/for/while/do body without braces
+1.3.b       1      1  Brace not alone on its own line
+1.6.a       0      0  Cast without a Cast: comment on its line or the lines above
+1.7.c       0      0  goto used
+1.7.d      21      6  continue used (preferred practice)
+3.3.a       0      0  More than one statement on a line
+3.3.c       0      0  File does not end with an end-of-file comment
+3.5.a       0      0  Tab character
+3.6.a       0      0  CR-LF line ending
+4.2.a       0      0  Source file without a header of the same name
+4.2.b       0      0  Header without a matching include guard
+4.2.c      14      3  extern variable declared in a header (preferred practice)
+4.3.c       0      0  Source file does not include its own header
+4.3.f       0      0  Source file includes another source file
+5.2.b       0      0  short or long keyword
+5.2.c       7      7  Scalar char used for something other than a string
+5.3.a       0      0  Bit-field of a signed type
+5.4.a       0      0  float/double used
+6.1.d       0      0  Function name longer than 31 characters
+6.1.e       0      0  Function name with uppercase letters
+6.1.f       0      0  Macro name with lowercase letters
+6.2.a      26     12  Function longer than 100 lines
+6.2.c      71     21  Function with more than one return (preferred practice)
+6.2.d       0      0  Public function not declared in any header
+6.3.a       6      4  Function-like macro
+7.1.d       0      0  Variable name longer than 31 characters
+7.1.e       0      0  Variable name shorter than 3 characters
+7.1.f       0      0  Variable name with uppercase letters
+7.1.j       0      0  File-scope variable not starting with g
+7.1.k       0      0  Pointer variable/parameter not starting with p
+7.1.m       0      0  bool variable/parameter not starting with b
+8.1.a       0      0  Several variables in one declaration (comma)
+8.2.b      42     11  if/else nested deeper than two levels
+8.2.c       0      0  Assignment inside an if condition
+8.2.d       0      0  if ... else if chain without a final else
+8.3.b       0      0  switch without default
+8.4.c       0      0  Infinite loop not written as for (;;)
+8.5.b       0      0  abort/exit/setjmp/longjmp used
+8.6.a       0      0  Constant on the right of ==
+
+Total candidate findings: 188
+
+=== Examples (first 999 per rule) ===
+
+[1.3.b] Brace not alone on its own line
+  app_program/subsystem5/subsystem5_test.c:58  .margin_mm    = 80 };
+
+[1.7.d] continue used (preferred practice)
+  app_program/mission_task.c:363  continue;
+  app_program/subsystem3/code39.c:274  continue;
+  app_program/subsystem3/code39.c:382  continue;
+  app_program/subsystem3/code39.c:478  continue;
+  app_program/subsystem3/code39.c:540  continue;
+  app_program/subsystem3/code39.c:546  continue;
+  app_program/subsystem3/code39.c:561  continue;
+  app_program/subsystem3/code39.c:567  continue;
+  app_program/subsystem3/code39.c:576  continue;
+  app_program/subsystem3/line_task.c:1096  continue;
+  app_program/subsystem3/line_task.c:1123  continue;
+  app_program/subsystem3/line_task.c:1181  continue;
+  app_program/subsystem4/imu_task.c:275  continue;
+  app_program/subsystem4/imu_task.c:293  continue;
+  app_program/subsystem4/imu_task.c:370  continue;
+  app_program/subsystem5/obstacle_logic.c:215  continue;
+  app_program/subsystem5/obstacle_logic.c:394  continue;
+  app_program/subsystem5/obstacle_logic.c:524  continue;
+  app_program/subsystem5/obstacle_logic.c:534  continue;
+  app_program/subsystem5/obstacle_task.c:272  continue; /* edge beyond the sweep */
+  app_program/subsystem5/obstacle_task.c:620  continue;
+
+[4.2.c] extern variable declared in a header (preferred practice)
+  app_program/app.h:72  extern app_mode_t g_app_mode;
+  app_program/car_ipc.h:15  extern ID g_mission_q; /* all subsystems -> Mission Controller     */
+  app_program/car_ipc.h:17  extern ID g_scan_q;    /* Mission Controller -> Obstacle Handling   */
+  app_program/car_ipc.h:18  extern volatile uint32_t g_ipc_drops;
+  app_program/car_status.h:25  extern volatile uint32_t g_barcode_map; /* MQTT runtime mapping, zero at boot */
+  app_program/car_status.h:30  extern volatile uint32_t g_sys_status;    /* multi-writer: car_atomic.h  */
+  app_program/car_status.h:31  extern volatile uint32_t g_motion_word;   /* writer: motion task         */
+  app_program/car_status.h:32  extern volatile int32_t  g_enc_l;         /* writer: encoder ISR         */
+  app_program/car_status.h:33  extern volatile int32_t  g_enc_r;         /* writer: encoder ISR         */
+  app_program/car_status.h:34  extern volatile uint32_t g_distance_mm;   /* writer: motion task         */
+  app_program/car_status.h:35  extern volatile uint32_t g_line_word;     /* writer: line task           */
+  app_program/car_status.h:36  extern volatile uint32_t g_terrain_word;  /* writer: IMU task            */
+  app_program/car_status.h:37  extern volatile uint32_t g_obstacle_word; /* writer: obstacle tasks      */
+  app_program/car_status.h:38  extern volatile uint32_t g_steer_word;    /* writer: line task           */
+
+[5.2.c] Scalar char used for something other than a string
+  app_program/mission_fsm.h:42  char    finish_symbol;       /* 0 = none */
+  app_program/mission_fsm.c:2745  char sym = (p_n->symbol < 43U)
+  app_program/barcode_map.h:55  barcode_map_lookup (char symbol)
+  app_program/subsystem3/code39.h:61  uint8_t code39_index(char c_val);
+  app_program/subsystem3/code39.c:34  code39_index (char c_val)
+  app_program/subsystem3/line_task.h:16  nav_cmd_t line_symbol_to_cmd(char symbol);
+  app_program/subsystem3/line_task.c:363  line_symbol_to_cmd (char symbol)
+
+[6.2.a] Function longer than 100 lines
+  app_program/app_main.c:29  usermain: 109 lines
+  app_program/mission_fsm.c:439  rejoin_line: 132 lines
+  app_program/mission_fsm.c:918  handle_look: 128 lines
+  app_program/mission_fsm.c:1212  trap_next: 181 lines
+  app_program/mission_fsm.c:1643  peek_tick: 115 lines
+  app_program/mission_fsm.c:1766  probe_tick: 119 lines
+  app_program/mission_fsm.c:1886  fast_plan: 130 lines
+  app_program/mission_fsm.c:2017  fast_tick: 329 lines
+  app_program/mission_fsm.c:2407  plan_bypass: 254 lines
+  app_program/mission_fsm.c:2935  sequence_done: 110 lines
+  app_program/mission_fsm.c:3149  on_nav: 142 lines
+  app_program/mission_fsm.c:3402  mission_step: 796 lines
+  app_program/mission_task.c:152  report: 146 lines
+  app_program/mission_task.c:299  mission_task: 108 lines
+  app_program/subsystem2/motion_ctrl.c:399  motion_ctrl_step: 158 lines
+  app_program/subsystem2/motion_task.c:96  motion_task: 109 lines
+  app_program/subsystem3/code39.c:56  classify: 136 lines
+  app_program/subsystem3/line_logic.c:23  line_logic_step: 202 lines
+  app_program/subsystem3/line_task.c:494  process_code: 263 lines
+  app_program/subsystem3/line_task.c:896  line_task: 328 lines
+  app_program/subsystem4/imu_task.c:218  imu_task: 227 lines
+  app_program/subsystem4/terrain.c:267  hump_step: 171 lines
+  app_program/subsystem4/terrain.c:682  terrain_step: 119 lines
+  app_program/subsystem5/obstacle_logic.c:164  obs_profile: 475 lines
+  app_program/subsystem5/obstacle_task.c:189  do_scan_fast: 140 lines
+  app_program/subsystem5/obstacle_task.c:521  obstacle_task: 153 lines
+
+[6.2.c] Function with more than one return (preferred practice)
+  app_program/app_runtime.c:14  app_create_queue: 2 returns
+  app_program/app_runtime.c:33  app_start_task: 3 returns
+  app_program/drv_gpio.c:148  hal_sample_clock_init: 3 returns
+  app_program/drv_gpio.c:240  hal_gpio_take_edges: 2 returns
+  app_program/drv_gpio.c:330  hal_gpio_irq_attach: 2 returns
+  app_program/mission_fsm.c:197  odo_near_line: 2 returns
+  app_program/mission_fsm.c:212  odo_turn_to: 2 returns
+  app_program/mission_fsm.c:604  odo_return_gate: 3 returns
+  app_program/mission_fsm.c:713  verify_tick: 2 returns
+  app_program/mission_fsm.c:887  pass_drift_deg: 3 returns
+  app_program/mission_fsm.c:1212  trap_next: 3 returns
+  app_program/mission_fsm.c:1473  lbw_side_done: 4 returns
+  app_program/mission_fsm.c:1589  lbw_tick: 4 returns
+  app_program/mission_fsm.c:1643  peek_tick: 5 returns
+  app_program/mission_fsm.c:1766  probe_tick: 6 returns
+  app_program/mission_fsm.c:1886  fast_plan: 3 returns
+  app_program/mission_fsm.c:2017  fast_tick: 3 returns
+  app_program/mission_fsm.c:2742  handle_barcode: 3 returns
+  app_program/mission_fsm.c:2792  capture_right_tape: 5 returns
+  app_program/mission_fsm.c:2882  junction_recovery_tick: 3 returns
+  app_program/mission_fsm.c:3075  on_motion: 5 returns
+  app_program/mission_fsm.c:3149  on_nav: 2 returns
+  app_program/mission_lifecycle.c:27  app_mission_start: 2 returns
+  app_program/subsystem1/bitpack.c:90  bitpack_get: 2 returns
+  app_program/subsystem1/subsystem1.c:23  subsystem1_start: 2 returns
+  app_program/subsystem1/telem_codec.c:66  telem_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:118  telem_decode: 3 returns
+  app_program/subsystem1/telem_codec.c:173  heartbeat_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:196  heartbeat_decode: 3 returns
+  app_program/subsystem1/telem_codec.c:231  command_encode: 2 returns
+  app_program/subsystem1/telem_codec.c:254  command_decode: 4 returns
+  app_program/subsystem2/motion_ctrl.c:103  motion_ctrl_command: 2 returns
+  app_program/subsystem2/motion_ctrl.c:211  compute_desired: 5 returns
+  app_program/subsystem2/motion_ctrl.c:309  wheel_pi: 2 returns
+  app_program/subsystem2/subsystem2.c:19  subsystem2_init: 3 returns
+  app_program/subsystem2/subsystem2.c:37  subsystem2_start: 2 returns
+  app_program/subsystem3/code39.c:34  code39_index: 2 returns
+  app_program/subsystem3/code39.c:56  classify: 5 returns
+  app_program/subsystem3/code39.c:241  decode_direction: 5 returns
+  app_program/subsystem3/code39.c:302  code39_glitch_limit: 3 returns
+  app_program/subsystem3/code39.c:401  code39_decode_scan: 5 returns
+  app_program/subsystem3/code39.c:496  code39_decode: 2 returns
+  app_program/subsystem3/code39.c:514  code39_probe_letter: 4 returns
+  app_program/subsystem3/code39.c:598  code39_find_letter: 2 returns
+  app_program/subsystem3/edge_filter.c:27  ef_feed: 2 returns
+  app_program/subsystem3/edge_filter.c:54  ef_poll: 2 returns
+  app_program/subsystem3/edge_filter.c:73  bs_sample: 2 returns
+  app_program/subsystem3/line_logic.c:23  line_logic_step: 4 returns
+  app_program/subsystem3/line_logic.c:254  junction_step: 2 returns
+  app_program/subsystem3/line_task.c:369  line_init: 2 returns
+  app_program/subsystem3/line_task.c:494  process_code: 6 returns
+  app_program/subsystem3/line_task.c:761  capture_end_reason: 4 returns
+  app_program/subsystem3/line_task.c:825  discard_scan_edges: 2 returns
+  app_program/subsystem3/line_task.c:844  scan_follow_steering: 4 returns
+  app_program/subsystem3/subsystem3.c:24  subsystem3_init: 2 returns
+  app_program/subsystem3/subsystem3.c:36  subsystem3_start: 3 returns
+  app_program/subsystem4/drv_lsm303.c:49  lsm303_init: 3 returns
+  app_program/subsystem4/drv_lsm303.c:76  lsm303_read_accel: 2 returns
+  app_program/subsystem4/drv_lsm303.c:102  lsm303_read_mag: 2 returns
+  app_program/subsystem4/subsystem4.c:29  subsystem4_start: 2 returns
+  app_program/subsystem4/terrain.c:69  terrain_atan2_ddeg: 2 returns
+  app_program/subsystem4/terrain.c:178  finish: 2 returns
+  app_program/subsystem4/terrain.c:267  hump_step: 5 returns
+  app_program/subsystem4/terrain.c:571  lift_step: 4 returns
+  app_program/subsystem4/terrain.c:632  terrain_relevel: 3 returns
+  app_program/subsystem4/terrain.c:682  terrain_step: 2 returns
+  app_program/subsystem5/drv_obstacle.c:63  obstacle_ping_cm: 2 returns
+  app_program/subsystem5/obstacle_logic.c:164  obs_profile: 2 returns
+  app_program/subsystem5/obstacle_task.c:131  scan_ping_at: 3 returns
+  app_program/subsystem5/subsystem5.c:19  subsystem5_init: 3 returns
+  app_program/subsystem5/subsystem5.c:37  subsystem5_start: 2 returns
+
+[6.3.a] Function-like macro
+  app_program/car_config.h:168  #define CAR_MM(real_mm)        ((((real_mm) * 2500) + 700) / 1400)
+  app_program/car_pins.h:67  #define CAR_PIN_BIT(pin) (1UL << (pin))
+  app_program/car_types.h:33  #define CAR_BITS_FOR(max)                                                      /
+  app_program/test_report.h:25  #define TEST_INIT()                                                            /
+  app_program/test_report.h:29  #define TEST_CHECK(id, cond, desc)                                             /
+  app_program/test_report.h:45  #define TEST_SUMMARY(name)                                                     /
+
+[8.2.b] if/else nested deeper than two levels
+  app_program/mission_fsm.c:1673  if ((cm_val > 0U) && (cm_val <= (uint16_t)CAR_PEEK_SEE_CM))
+  app_program/mission_fsm.c:2093  if ((err * (int32_t)p_m->byp_dir) < 0)
+  app_program/mission_fsm.c:2099  if (((err > 30) || (err < -30)) &&
+  app_program/mission_fsm.c:2143  if (y2_val > p_m->fp_y[2])
+  app_program/mission_fsm.c:3179  if (scan_slowdown(p_m) &&
+  app_program/mission_fsm.c:3649  if (!p_m->side_seen)
+  app_program/mission_fsm.c:3681  if ((p_m->side_lost_n >= (uint8_t)CAR_TRAP_SIDE_LOST_N) &&
+  app_program/mission_fsm.c:3710  if (p_m->side_none_n >= (uint8_t)CAR_TRAP_SIDE_LOST_N)
+  app_program/mission_fsm.c:3930  if (!p_m->trend_set)
+  app_program/mission_fsm.c:4002  if (err >= 3)
+  app_program/mission_task.c:213  if (DEPTH_MEASURED == g_fsm.byp_depth_kind)
+  app_program/subsystem2/motion_ctrl.c:449  if (p_in->fast_bend_entry &&
+  app_program/subsystem3/code39.c:156  if ((wide_min * 10U) < (narrow_max * AGREED_RATIO_X10))
+  app_program/subsystem3/code39.c:159  if (!b_payload || (colour != 0U) ||
+  app_program/subsystem3/code39.c:167  if ((1U == colour) && b_compressed_bar)
+  app_program/subsystem3/code39.c:348  if (value < narrow_min[colour])
+  app_program/subsystem3/code39.c:352  if (value > narrow_max[colour])
+  app_program/subsystem3/edge_filter.c:35  if (p_raw->level == p_f->committed)
+  app_program/subsystem3/line_logic.c:43  if (p_l->lost)
+  app_program/subsystem3/line_logic.c:52  if (!b_left_black)
+  app_program/subsystem3/line_logic.c:54  if (dt_ms > 0)
+  app_program/subsystem3/line_logic.c:67  if ((!p_l->lost) && (p_l->missing_ms >= p_l->cfg.lost_ms))
+  app_program/subsystem3/line_logic.c:72  if ((dt_ms <= 0) || p_l->lost ||
+  app_program/subsystem3/line_logic.c:80  if ((!p_l->lost) && (p_l->cfg.steer_release_ms > 0) &&
+  app_program/subsystem3/line_logic.c:93  if ((dt_ms <= 0) || p_l->lost || (hold_remaining <= 0))
+  app_program/subsystem3/line_logic.c:100  if (hold_remaining < BEND_HOLD_FADE_MS)
+  app_program/subsystem3/line_logic.c:106  if (((held > 0) && (held > p_l->steer)) ||
+  app_program/subsystem3/line_task.c:147  if (raw == g_raw_level)
+  app_program/subsystem3/line_task.c:159  if ((h_val - g_raw_tail) < RAW_MASK)
+  app_program/subsystem3/line_task.c:583  if (b_ok)
+  app_program/subsystem3/line_task.c:608  if (b_ok && (1U == res.length) &&
+  app_program/subsystem3/line_task.c:624  if (!b_ok)
+  app_program/subsystem3/line_task.c:658  if (frame.stage != CODE39_WAIT_START)
+  app_program/subsystem3/line_task.c:661  if ((candidate != g_frame_first) ||
+  app_program/subsystem3/line_task.c:674  if (num >= (MAX_ELEMENTS - 2U))
+  app_program/subsystem3/line_task.c:684  if (num >= (MAX_ELEMENTS - 2U))
+  app_program/subsystem3/line_task.c:1177  if (process_code(head, ir_val, false,
+  app_program/subsystem3/line_task.c:1199  if (b_damaged)
+  app_program/subsystem4/imu_task.c:260  if (gb_imu_ok)
+  app_program/subsystem4/terrain.c:281  if (p_t->confirm_cnt >= p_c->confirm)
+  app_program/subsystem5/obstacle_logic.c:323  if (e_val < best_e)
+  app_program/subsystem5/obstacle_task.c:582  if (req.aim != 0U)
+
+SUPPORT CODE LEXICAL REVIEW
+Host and CR1 C/H files. These are test/tooling deviations outside the firmware counts.
+For 1.2.a/3.5.a/3.6.a use ordinary 80-column LF formatting and spaces if required.
+For 4.2.a give reusable modules a companion header when splitting harness code.
+For 4.3.f link separately or move test-only hooks to a harness header.
+Severity here is low. This pass uses selected lexical checks and does not assess all rules.
+testing/cr1/footprint_after.c - 4.2.a line 1; 1.2.a lines 14, 15, 18
+testing/cr1/footprint_before.c - 4.2.a line 1; 1.2.a lines 8, 9, 11, 12, 13, 14, 16, 19, 22, 23, 29, 34
+testing/cr1/legacy_json.c - 4.2.a line 1
+testing/host/mqtt_stubs/lwip/apps/mqtt.h - 1.2.a lines 14, 26, 27, 28, 29
+testing/host/mqtt_stubs/lwip/ip_addr.h - no selected candidates
+testing/host/mqtt_stubs/wifi_secrets.h - no selected candidates
+testing/host/sample_barcodes.h - 1.2.a lines 6, 7, 8, 9, 10, 11, 12, 13
+testing/host/test_barcode_capture.c - 4.2.a line 1; 1.2.a lines 58, 61, 71, 80, 90, 91, 97, 98, 104, 112, 120, 121, 122, 123, 140, 146, 151, 154, 157, 158, 159, 162, 164, 170, 194, 205, 207, 209, 211, 215, 220, 225, 226, 230, 233, 239, 248, 250, 251, 252, 261, 264, 267, 289, 292, 308, 327, 336, 339, 347, 386, 388, 390, 402, 404, 415, 419, 422, 424, 435, 436, 437, 438, 439, 444, 448, 449, 450, 452, 453, 454, 455, 459, 460, 463, 465, 468, 471, 476, 479, 483, 488, 490, 491, 493, 495, 497, 498, 499, 501, 503, 507, 508, 509, 510, 544, 546, 558, 569, 571, 573, 581, 591, 593, 605, 606, 609, 613, 619, 624, 625, 628, 634, 655, 663, 669, 673, 684, 713, 725, 726, 732, 735, 747, 749, 771, 772, 776, 781, 785, 794, 798, 800, 820, 823, 844, 847, 848, 860, 862, 882, 885, 891, 897, 901, 934, 943, 948, 949, 959, 962, 965, 981, 982, 987, 990, 991, 993, 1021, 1023, 1047, 1048, 1051, 1052, 1074, 1075, 1076, 1090, 1098, 1099, 1101; 4.3.f lines 6
+testing/host/test_car_logic.c - 4.2.a line 1; 1.2.a lines 26, 28, 29, 65, 70, 86, 93, 128, 134, 148, 166, 199, 224, 240, 246, 262, 284, 288, 290, 326, 327, 331, 340, 351, 358, 388, 403, 431, 433, 473, 476, 479, 487, 491, 492, 505, 512, 513, 516, 522, 536, 540, 582, 597, 607, 642, 684, 695, 709, 714, 736, 741, 749, 754, 758, 762, 779, 783, 785, 792, 819, 832, 848, 887, 910, 929, 951, 966, 983, 990, 1001, 1010, 1011, 1014, 1038, 1041, 1044, 1048, 1055, 1085, 1086, 1100, 1113, 1114, 1131, 1161, 1174, 1175, 1176, 1178, 1179, 1181, 1182, 1191, 1213, 1214, 1226, 1241, 1242, 1244, 1245, 1246, 1247, 1248, 1251, 1252, 1254, 1255, 1256, 1257, 1259, 1261, 1263, 1264, 1267, 1268, 1271, 1279, 1285, 1287, 1289, 1292, 1294, 1295, 1296, 1319, 1342, 1349, 1350, 1395, 1450, 1453, 1475, 1495, 1498, 1513, 1516, 1521, 1525, 1541, 1561, 1570, 1617, 1618, 1628, 1630, 1638, 1643, 1656, 1661, 1665, 1679, 1702, 1710, 1718, 1719, 1727, 1734, 1739, 1762, 1764, 1768, 1772, 1773, 1793, 1802, 1806, 1811, 1820, 1823, 1824, 1842, 1846, 1847, 1854, 1857, 1862, 1863, 1868, 1872, 1882, 1889, 1890, 1908, 1944, 1947, 1950, 1968, 1974, 1975, 1980, 1984, 1991, 1994, 1997, 2001, 2006, 2007, 2012, 2013, 2017, 2022, 2023, 2027, 2028, 2034, 2038, 2043, 2044, 2050, 2051, 2056, 2060, 2064, 2072, 2073, 2078, 2079, 2083, 2090, 2091, 2092, 2099, 2100, 2101, 2102, 2107, 2119, 2126, 2127, 2129, 2130, 2132, 2133, 2134, 2138, 2139, 2140, 2148, 2149, 2154, 2158, 2162, 2163, 2174, 2177, 2180, 2183, 2187, 2189, 2213, 2219, 2236, 2256, 2261, 2263, 2265, 2267, 2269, 2271, 2272, 2311, 2318, 2319, 2330, 2331, 2334, 2336, 2340, 2354, 2362, 2364, 2366, 2367, 2374, 2379, 2381, 2394, 2396, 2399, 2402, 2406, 2410, 2414, 2422, 2430, 2435, 2445, 2446, 2450, 2454, 2456, 2460, 2468, 2474, 2483, 2484, 2487, 2490, 2494, 2496, 2516, 2523, 2525, 2526, 2528, 2541, 2543, 2544, 2568, 2569, 2572, 2589, 2590, 2605, 2612, 2616, 2617, 2620, 2626, 2647, 2649, 2657, 2664, 2665, 2667, 2668, 2670, 2673, 2674, 2675, 2676, 2681, 2682, 2684, 2685, 2687, 2689, 2690, 2694, 2696, 2698, 2699, 2703, 2709, 2714, 2715, 2717, 2719, 2722, 2723, 2732, 2733, 2738, 2739, 2740, 2741, 2742, 2743, 2751, 2761, 2769, 2772, 2774, 2775, 2776, 2779, 2781, 2784, 2789, 2802, 2804, 2805, 2808, 2810, 2815, 2823, 2824, 2828, 2831, 2832, 2833, 2835, 2836, 2838, 2839, 2841, 2843, 2845, 2847, 2848, 2851, 2853, 2855, 2871, 2876, 2877, 2880, 2881, 2882, 2886, 2887, 2895, 2896, 2908, 2912, 2933, 2941, 2944, 2946, 2953, 2981, 2987, 2989, 2992, 3022, 3046, 3050, 3051, 3054, 3067, 3069, 3075, 3078, 3090, 3093, 3098, 3101, 3108, 3109, 3110, 3113, 3114, 3115, 3118, 3122, 3123, 3125, 3131, 3132, 3140, 3142, 3150, 3154, 3158, 3163, 3164, 3166, 3167, 3168, 3174, 3178, 3179, 3184, 3197, 3201, 3203, 3207, 3210, 3218, 3219, 3223, 3224, 3229, 3230, 3232, 3235, 3241, 3244, 3246, 3252, 3258, 3259, 3261, 3265, 3266, 3270, 3271, 3276, 3281, 3283, 3286, 3287, 3292, 3304, 3305, 3306, 3308, 3310, 3312, 3318, 3320, 3323, 3324, 3329, 3337, 3339, 3340, 3341, 3342, 3344, 3346, 3348, 3349, 3351, 3353, 3357, 3361, 3365, 3369, 3371, 3372, 3374, 3376, 3377, 3381, 3382, 3408, 3411, 3413, 3433, 3434, 3436, 3441, 3443, 3444, 3445, 3446, 3447, 3458, 3467, 3473, 3493, 3495, 3498, 3499, 3512, 3521, 3522, 3540, 3541, 3556, 3557, 3574, 3575, 3594, 3595, 3596, 3617, 3619, 3636, 3638, 3651, 3652, 3653, 3661, 3671, 3673, 3689, 3701, 3720, 3728, 3733, 3741, 3746, 3752, 3759, 3760, 3761, 3762, 3769, 3770, 3771, 3777, 3780, 3783, 3784, 3786, 3787, 3791, 3796, 3800, 3804, 3812, 3814, 3816, 3818, 3820, 3822, 3825, 3828, 3831, 3840, 3860, 3865, 3870, 3871, 3873, 3874, 3875, 3876, 3878, 3880, 3885, 3886, 3890, 3894, 3895, 3897, 3912, 3919, 3923, 3927, 3930, 3931, 3935, 3944, 3947, 3952, 3973, 3974, 3979, 4048
+testing/host/test_foundation.c - 4.2.a line 1; 1.2.a lines 17, 23, 24, 26, 27, 28, 29, 33, 88, 123, 145, 152, 178, 179, 181, 182, 183, 185, 186, 194, 204, 214, 215, 216, 221, 223, 224, 225, 226, 227, 228, 229, 231, 232, 234, 237
+testing/host/test_mqtt_barcode.c - 4.2.a line 1; 1.2.a lines 21, 44, 47, 54, 57, 66; 4.3.f lines 8
+testing/host/test_mqtt_mapping_transport.c - 4.2.a line 1; 1.2.a lines 24, 33, 35, 40, 43, 47, 59, 61, 64, 69, 77, 89, 90, 91, 104, 120; 4.3.f lines 6
+testing/host/test_net_recovery.c - 4.2.a line 1; 1.2.a lines 30, 31, 32, 36, 44, 45, 47, 51, 58, 59, 65, 72, 122, 126, 144, 162, 179, 195, 220, 236; 4.3.f lines 10
+testing/host/test_on_target.c - 4.2.a line 1; 1.2.a lines 1, 47, 55
+testing/integration/stubs/bsp/libbsp.h - no selected candidates
+testing/integration/stubs/tk/tkernel.h - 1.2.a lines 18
+testing/integration/stubs/tm/tmonitor.h - no selected candidates
+testing/integration/test_startup.c - 4.2.a line 1; 1.2.a lines 2, 39, 95, 100, 103, 108

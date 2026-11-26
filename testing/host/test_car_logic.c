@@ -196,6 +196,34 @@ static void test_motion(void)
     motion_ctrl_command(&m, c);
     CHECK(m.state == MOTION_IDLE && m.faults == 0U);
 
+    /* QA-H12: a finite move still times out when duty-based stall is disabled. */
+    {
+        motion_ctrl_t timeout;
+        motion_cfg_t limits = mcfg();
+        motion_in_t input = { .dt_ms = 10 };
+        motion_cmd_msg_t request = { .op = MOTION_OP_FORWARD, .speed = 100,
+                                     .arg = 100, .seq = 8 };
+        int32_t duty[2];
+
+        limits.stall_duty_pct = 100;
+        motion_ctrl_init(&timeout, &limits);
+        motion_ctrl_command(&timeout, request);
+        CHECK(timeout.timeout_ms > 0 && timeout.timeout_ms < 10000);
+        while (timeout.elapsed_ms < timeout.timeout_ms &&
+               timeout.elapsed_ms < 10000 && timeout.state == MOTION_STRAIGHT)
+        {
+            motion_ctrl_step(&timeout, &input, duty);
+        }
+        CHECK(timeout.elapsed_ms == timeout.timeout_ms);
+        CHECK(timeout.state == MOTION_STRAIGHT && timeout.faults == 0U);
+        motion_ctrl_step(&timeout, &input, duty);
+        CHECK(timeout.state == MOTION_FAULT && !timeout.complete_evt);
+        CHECK((timeout.faults & (FAULT_MOTOR_STALL_L | FAULT_MOTOR_STALL_R)) ==
+              (FAULT_MOTOR_STALL_L | FAULT_MOTOR_STALL_R));
+        CHECK(duty[0] == 0 && duty[1] == 0);
+        printf("  QA-H12: finite motion faults and clears both duties after the deadline\n");
+    }
+
     /* Encoder wired backwards on the right wheel: must fault, not run away. */
     {
         motion_ctrl_t m2;
