@@ -58,7 +58,6 @@ void hal_sample_clock_start(void);
 /** Configure a PWM pin: frequency from 125 MHz / div / (top + 1). */
 void hal_pwm_init(uint32_t pin, uint32_t div_int, uint32_t top);
 void hal_pwm_set(uint32_t pin, uint32_t level);   /* 0..top */
-void hal_pwm_release(uint32_t pin, bool b_level); /* back to plain GPIO */
 
 #endif /* HAL_H */
 

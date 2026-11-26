@@ -386,7 +386,7 @@ static void test_navigation_flow(void)
         .search_speed = CAR_SEARCH_MM_S, .junction_to_axle_mm = CAR_JUNCTION_TO_AXLE_MM,
         .recovery_ms = CAR_LINE_RECOVERY_MS, .sweep_deg = CAR_SEARCH_SWEEP_DEG,
         .max_retries = CAR_MAX_BYPASS_RETRIES, .finish_symbol = CAR_BARCODE_MAP_FINISH,
-        .junction_dwell_ms = CAR_JUNCTION_DWELL_MS, .junction_late_mm = CAR_JUNCTION_LATE_MM,
+        .junction_dwell_ms = CAR_JUNCTION_DWELL_MS,
         .barcode_speed = CAR_BARCODE_SCAN_MM_S, .barcode_reverse_ms = CAR_BARCODE_REVERSE_MS
     };
     unsigned reverse, time_only, index, scenarios = 0;

@@ -22,7 +22,6 @@
 #include "mission_task.h"
 
 #define TICK_MS        (50U)
-#define LED_TOGGLE_MS  (500U)
 #define DEBOUNCE_TICKS (2U)
 
 static mission_fsm_t g_fsm;
@@ -310,8 +309,6 @@ mission_task (INT stacd, void * p_exinf)
                           .require_all_sensors = (CAR_REQUIRE_ALL_SENSORS != 0),
                           .finish_symbol       = (char)CAR_BARCODE_MAP_FINISH,
                           .junction_dwell_ms   = CAR_JUNCTION_DWELL_MS,
-                          .junction_search_mm  = CAR_JUNCTION_SEARCH_MM,
-                          .junction_late_mm    = CAR_JUNCTION_LATE_MM,
                           .barcode_speed       = CAR_BARCODE_SCAN_MM_S,
                           .barcode_reverse_ms  = CAR_BARCODE_REVERSE_MS,
                           .byp_scans           = CAR_BYPASS_SCANS,

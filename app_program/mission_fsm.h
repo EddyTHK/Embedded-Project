@@ -41,8 +41,6 @@ typedef struct
     bool    require_all_sensors;
     char    finish_symbol;       /* 0 = none */
     int32_t junction_dwell_ms;   /* pause at the junction before turning */
-    int32_t junction_search_mm;  /* legacy setting; never turn by distance */
-    int32_t junction_late_mm;    /* junction passed just before decode   */
     int32_t barcode_speed;       /* follow speed while reading; 0 = cruise */
     uint8_t byp_scans;           /* v20.26: 0 = single look after a side-step;
                                   * N = full scan after each side-step and
@@ -180,7 +178,7 @@ typedef struct
     bool     rejoin_active; /* v20.24 turning onto the line          */
     int32_t  rejoin_hd0;    /* heading when that turn began          */
     bool     rejoin_white;  /* v20.27 sensors left the tape in that turn */
-    bool     rejoin_fixed;  /* v20.47 (unused since v20.50)          */
+    bool     rejoin_fixed;  /* finish the turn by encoder count */
     uint8_t
         rejoin_cross; /* v20.50 step index of 'cross the tape', 0xFF = none */
     /* v20.30 fast (continuous) bypass */
@@ -216,10 +214,7 @@ typedef struct
     bool side_watch; /* 2026-11-11: sensor turned to the box while passing it */
     bool side_seen;  /* box side echoed at least once                      */
     uint8_t  side_lost_n; /* consecutive far readings after it was seen */
-    uint8_t  side_ext; /* extra runs because the box was still beside the car */
     uint16_t side_min_cm; /* closest side echo while passing */
-    bool
-        unseen_done; /* v20.98: extra run done because the box was never seen */
     uint8_t  spin_chk; /* v20.98: spin-backs undone because the box was close */
     uint32_t side_seen_um; /* odometer when the box side was first seen */
     int32_t
@@ -291,7 +286,6 @@ typedef struct
     /* obstacle */
     uint32_t retries;
     uint32_t last_scan_mm;
-    uint32_t stop_seq; /* seq of the STOP we wait for       */
     bool     waiting_stop;
 } mission_fsm_t;
 

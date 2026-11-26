@@ -68,7 +68,6 @@ typedef struct
     int16_t az;
     int16_t mx; /* magnetometer counts                          */
     int16_t my;
-    int16_t mz;
     bool    mag_ok;
     int32_t ds_mm_q8;      /* forward travel since last sample (signed)    */
     int32_t lin_acc_mm_s2; /* encoder-derived forward acceleration         */

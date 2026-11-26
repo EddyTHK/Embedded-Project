@@ -89,11 +89,6 @@ obstacle_init (void)
     return (drv_obstacle_init());
 }
 
-/* v20.30 FAST scan (timing requirement): one continuous sweep 45->135,
- * a single ping every CAR_SCAN_SWEEP_STEP_MS while the servo steps
- * CAR_SCAN_SWEEP_STEP_DEG - about 2 s instead of 10-13 s.  A 3-point
- * median along the sweep removes single-ping spikes but keeps the edges.
- * The servo is then pointed at the obstacle's side for the pass.     */
 static void scan_report(bool b_retry_allowed, obs_sample_t const * p_s,
                         uint32_t num);
 

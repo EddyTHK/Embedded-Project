@@ -71,10 +71,9 @@ NET_SUFFIX := _lwip
 endif
 
 # Optional MQTT client on top of NET=lwip. Connects and publishes from the
-# same processor-1-owned task as everything else above -- see
-# lib/liblwip/sysdepend/pico_rp2040/mqtt_utk.c. Broker address and topic
-# come from config/wifi_secrets.h (gitignored; copy from
-# config/wifi_secrets.example.h), same as the WiFi credentials.
+# same radio task as everything else above. The application client is in
+# app_program/subsystem1/car_net.c. Its broker settings and WiFi credentials
+# come from config/wifi_secrets.h (copy from config/wifi_secrets.example.h).
 MQTT ?= 0
 ifneq ($(filter $(MQTT),0 1),$(MQTT))
 $(error Unknown MQTT '$(MQTT)'; use 0 or 1)
@@ -154,8 +153,6 @@ endif
 $(E2U): ../tools/elf2uf2/main.cpp
 	@echo 'Building host tool: $@'
 	c++ -O2 -std=c++14 -I../tools/elf2uf2 -o $@ $<
-
-$(EXE_FILE).elf: | $(E2U)
 
 CFLAGS := -mcpu=cortex-m0plus -mthumb -ffreestanding\
     -std=gnu11 \
@@ -448,13 +445,11 @@ mtkernel_3/cyw43/cyw43_lwip.o: $(CYW43_DRIVER_PATH)/src/cyw43_lwip.c
 ifeq ($(MQTT),1)
 
 MQTT_CORE_OBJS := ./mtkernel_3/lwip/apps/mqtt/mqtt.o
-# The application MQTT client is discovered in subsystem1; no template demo client.
-MQTT_PORT_OBJS :=
 
 CFLAGS += -DTM_MQTT=1 -DTM_WIFI_MQTT=1
 
-OBJS += $(MQTT_CORE_OBJS) $(MQTT_PORT_OBJS)
-C_DEPS += $(MQTT_CORE_OBJS:.o=.d) $(MQTT_PORT_OBJS:.o=.d)
+OBJS += $(MQTT_CORE_OBJS)
+C_DEPS += $(MQTT_CORE_OBJS:.o=.d)
 
 mtkernel_3/lwip/apps/mqtt/mqtt.o: $(LWIPDIR)/apps/mqtt/mqtt.c
 	@echo 'Building lwIP file: $<'

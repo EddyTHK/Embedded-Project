@@ -22,11 +22,8 @@
  * the pass leg ended too early.  Car length + turning clearance raised. */
 #define BYPASS_CAR_LEN_MM      (300)
 #define BYPASS_MAX_PASS_MM     (1500)
-#define BYPASS_SEARCH_EXTRA_MM (300)
-#define BYPASS_FINAL_LEG       (5U)
 /* Step-by-step bypass (v20.5, team request: stop after each move, scan
  * again, and make sure the car gets back to the black line).            */
-#define BYP_NONE      (0U)
 #define BYP_AHEAD     (1U) /* parallel to the line: is the way ahead clear? */
 #define BYP_LINE      (2U) /* facing the line: is the box still in between? */
 #define BYP_FINAL     (3U) /* driving to the line                   */
@@ -43,11 +40,6 @@
 #define BYP_SIDE_LEFT_DEG (45U)
 /* logic angle: sensor aimed right (bypass left) */
 #define BYP_SIDE_RIGHT_DEG (135U)
-#define BYP_SEEN_CM (80U) /* side reading nearer than this = box beside */
-/* side clear for this much travel = box passed * (rides out single no-echo
- * readings) */
-#define BYP_CLEAR_MM    (50)
-#define BYP_NOT_SEEN_MM (400) /* never saw it within this = already past */
 /* v20.12: travel past the box's back edge before the car may pivot
  * towards the line: sensor-to-axle + half the body + margin.  Pivoting on
  * the axle, nothing behind the axle swings towards the box, and the body
@@ -57,8 +49,6 @@
 #define BYP_LAT_MAX_MM    (450) /* cap on the 45-deg beam lead            */
 #define BYP_CLOSE_CONFIRM (2U)  /* too-close readings in a row to act    */
 #define BYP_CLOSE_STEP_MM (50U)
-/* v20.24: turn at least this before the tape ends it */
-#define BYP_REJOIN_MIN_DEG (45)
 #define BYP_BACKOFF_MM     (80U) /* v20.22: reverse before stepping out */
 /* one reading this close while moving = act */
 #define BYP_VERY_CLOSE_CM (10U)
@@ -255,7 +245,7 @@ rejoin_turn_deg (mission_fsm_t const * p_m)
     return (uint16_t)t_val;
 }
 
-static uint8_t
+static void
 emit (mission_fsm_t * p_m, mission_out_t * p_out, motion_op_t op_val,
       uint32_t speed, uint32_t arg)
 {
@@ -274,7 +264,6 @@ emit (mission_fsm_t * p_m, mission_out_t * p_out, motion_op_t op_val,
         p_out->cmd[p_out->n_cmd] = msg;
         p_out->n_cmd++;
     }
-    return (p_m->seq);
 }
 
 static void
@@ -295,17 +284,17 @@ start_seq (mission_fsm_t * p_m, mission_out_t * p_out,
     p_m->waiting_stop = false;
     if (num > 0U)
     {
-        /* Cast: result deliberately unused. */
-        (void)emit(p_m, p_out, (motion_op_t)p_steps[0].op, p_steps[0].speed,
-                   p_steps[0].arg);
+        /* Cast: the step stores a motion_op_t value. */
+        emit(p_m, p_out, (motion_op_t)p_steps[0].op, p_steps[0].speed,
+             p_steps[0].arg);
     }
 }
 
 static void
 stop_and_wait (mission_fsm_t * p_m, mission_out_t * p_out)
 {
-    p_m->seq_active   = false;
-    p_m->stop_seq     = emit(p_m, p_out, MOTION_OP_STOP, 0U, 0U);
+    p_m->seq_active = false;
+    emit(p_m, p_out, MOTION_OP_STOP, 0U, 0U);
     p_m->waiting_stop = true;
 }
 
@@ -326,9 +315,8 @@ enter_follow (mission_fsm_t * p_m, mission_out_t * p_out)
     p_m->acq_active        = false;
     p_m->acq_sweep         = false;
     p_m->junction_recovery = false;
-    /* Cast: result deliberately unused. */
-    (void)emit(p_m, p_out, MOTION_OP_FOLLOW_LINE, (uint32_t)p_m->cfg.cruise,
-               0U);
+    /* Cast: the configured cruise speed is nonnegative. */
+    emit(p_m, p_out, MOTION_OP_FOLLOW_LINE, (uint32_t)p_m->cfg.cruise, 0U);
     p_out->log = "follow line";
 }
 
@@ -336,8 +324,8 @@ enter_follow (mission_fsm_t * p_m, mission_out_t * p_out)
 static void
 follow_at (mission_fsm_t * p_m, mission_out_t * p_out, int32_t speed)
 {
-    /* Cast: result deliberately unused. */
-    (void)emit(p_m, p_out, MOTION_OP_FOLLOW_LINE, (uint32_t)speed, 0U);
+    /* Cast: callers pass a nonnegative target speed. */
+    emit(p_m, p_out, MOTION_OP_FOLLOW_LINE, (uint32_t)speed, 0U);
 }
 
 static bool
@@ -351,9 +339,8 @@ static void
 scan_forward (mission_fsm_t * p_m, mission_out_t * p_out)
 {
     /* Continuous straight drive balances wheel travel using the encoders. */
-    /* Cast: result deliberately unused. */
-    (void)emit(p_m, p_out, MOTION_OP_FORWARD, (uint32_t)p_m->cfg.barcode_speed,
-               0U);
+    /* Cast: the configured barcode speed is nonnegative. */
+    emit(p_m, p_out, MOTION_OP_FORWARD, (uint32_t)p_m->cfg.barcode_speed, 0U);
 }
 
 static void
@@ -369,9 +356,8 @@ enter_fault (mission_fsm_t * p_m, mission_out_t * p_out, car_fault_t bits,
     p_m->barcode_count     = 0U;
     p_m->barcode_reversing = false;
     p_m->junction_recovery = false;
-    /* Cast: result deliberately unused. */
-    (void)emit(p_m, p_out, b_estop ? MOTION_OP_EMERGENCY_STOP : MOTION_OP_STOP,
-               0U, 0U);
+    emit(p_m, p_out, b_estop ? MOTION_OP_EMERGENCY_STOP : MOTION_OP_STOP,
+         0U, 0U);
     p_out->set_faults |= bits;
     p_out->log = p_why;
 }
@@ -561,10 +547,8 @@ rejoin_line (mission_fsm_t * p_m, mission_out_t * p_out, bool b_creep)
          */
         p_m->rejoin_seek = (uint8_t)num;
     }
-    /* v20.24: the turn onto the line ends as soon as the line sensors find
-     * the tape (after at least BYP_REJOIN_MIN_DEG), not on wheel count -
-     * 2026-10-30 21:43 log: the counted "90" came out ~160 deg and the car
-     * followed the line the wrong way.                                   */
+    /* Use the line sensors to finish this turn after it has cleared the
+     * crossing. Encoder-only turns could overshoot and reverse direction. */
     p_m->rejoin_active = true;
     p_m->rejoin_hd0    = p_m->byp_hd_mdeg;
     p_m->rejoin_white  = false;
@@ -597,8 +581,6 @@ rejoin_line (mission_fsm_t * p_m, mission_out_t * p_out, bool b_creep)
 #define VERIFY_TURN_DEG  (45)
 #define VERIFY_MAX_TRIES (2U)
 #define ESCAPE_HDG_DEG   (75)
-/* v20.44: shallow drift back on the right: up to 2 m */
-#define RETURN_RUN_R_MM (2000)
 /* v20.72 team 16:02: it was the counted 35-deg turn that was unnecessary, NOT
  * the sweep - sweep back on as a fallback */
 #define ACQ_SWEEP_ENABLE (1)
@@ -1343,7 +1325,6 @@ trap_next (mission_fsm_t * p_m, mission_out_t * p_out)
             }
             p_m->side_keep   = false;
             p_m->side_none_n = 0U;
-            p_m->side_ext    = 0U;
             if (p_m->side_watch)
             {
                 /* logic angles: below 90 = LEFT.  Left bypass: box on the
@@ -1950,10 +1931,9 @@ fast_plan (mission_fsm_t * p_m, mission_out_t * p_out,
          * line sensors end it and the car crosses and turns onto the tape).
          * Only spins (turn-test calibrated) and straight runs - no curves,
          * so no curve calibration and no dead-reckoning steering.        */
-        p_m->byp_phase   = BYP_TRAP;
-        p_m->trap_stage  = 0U;
-        p_m->unseen_done = false;
-        p_m->spin_chk    = 0U;
+        p_m->byp_phase  = BYP_TRAP;
+        p_m->trap_stage = 0U;
+        p_m->spin_chk   = 0U;
         /* 2026-11-11: the box front is a REAL distance - in encoder units */
         /* v21.08: only the SAFETY stop - the side readings decide where
          * the car really turns back.                                    */
@@ -2357,9 +2337,9 @@ fast_tick (mission_fsm_t * p_m, mission_out_t * p_out,
         v_val  = (v_val > vr_val) ? vr_val : v_val;
         /* Cast: widening, int32_t always fits int64_t. */
         st_val = (int32_t)(((int64_t)v_val * r_val) / 1024);
-        /* Casts: result deliberately unused; constant fits int32_t. */
-        (void)emit(p_m, p_out, MOTION_OP_STEER, (uint32_t)v_val,
-                   (uint32_t)((int32_t)MOTION_STEER_BIAS + st_val));
+        /* Casts: target speed and biased steer fit the unsigned fields. */
+        emit(p_m, p_out, MOTION_OP_STEER, (uint32_t)v_val,
+             (uint32_t)((int32_t)MOTION_STEER_BIAS + st_val));
     }
 }
 
@@ -3081,8 +3061,8 @@ advance_seq (mission_fsm_t * p_m, mission_out_t * p_out,
             p_m->junction_contact    = false;
         }
 
-        /* Cast: result deliberately unused. */
-        (void)emit(p_m, p_out, (motion_op_t)p_s->op, p_s->speed, p_s->arg);
+        /* Cast: the step stores a motion_op_t value. */
+        emit(p_m, p_out, (motion_op_t)p_s->op, p_s->speed, p_s->arg);
     }
     else
     {
@@ -3200,9 +3180,9 @@ on_nav (mission_fsm_t * p_m, mission_out_t * p_out, nav_event_msg_t const * p_n,
                         (p_m->cfg.barcode_reverse_ms > 0U))
                     {
                         p_m->barcode_reversing = true;
-                        /* Cast: result deliberately unused. */
-                        (void)emit(p_m, p_out, MOTION_OP_REVERSE,
-                                   (uint32_t)p_m->cfg.barcode_speed, 0U);
+                        /* Cast: the configured barcode speed is positive. */
+                        emit(p_m, p_out, MOTION_OP_REVERSE,
+                             (uint32_t)p_m->cfg.barcode_speed, 0U);
                         p_out->log =
                             "barcode detected - backing up before scan";
                     }
@@ -3328,8 +3308,7 @@ on_remote (mission_fsm_t * p_m, mission_out_t * p_out, remote_cmd_t c_val,
             p_m->dwelling          = false;
             p_m->barcode_count     = 0U;
             p_m->barcode_reversing = false;
-            /* Cast: result deliberately unused. */
-            (void)emit(p_m, p_out, MOTION_OP_EMERGENCY_STOP, 0U, 0U);
+            emit(p_m, p_out, MOTION_OP_EMERGENCY_STOP, 0U, 0U);
             p_out->log = "EMERGENCY STOP";
             break;
 
@@ -3338,8 +3317,7 @@ on_remote (mission_fsm_t * p_m, mission_out_t * p_out, remote_cmd_t c_val,
                 (MISSION_SAFE_STOP == p_m->mission) ||
                 (MISSION_STOPPED == p_m->mission))
             {
-                /* Cast: result deliberately unused. */
-                (void)emit(p_m, p_out, MOTION_OP_STOP, 0U, RESET_ARG);
+                emit(p_m, p_out, MOTION_OP_STOP, 0U, RESET_ARG);
                 p_m->mission = MISSION_READY; /* via INITIALISING */
                 p_m->nav     = NAV_LINE_FOLLOWING;
                 p_m->retries = 0U;
@@ -3398,8 +3376,7 @@ on_remote (mission_fsm_t * p_m, mission_out_t * p_out, remote_cmd_t c_val,
                 p_m->waiting_stop      = false;
                 p_m->dwelling          = false;
                 p_m->barcode_reversing = false;
-                /* Cast: result deliberately unused. */
-                (void)emit(p_m, p_out, MOTION_OP_STOP, 0U, 0U);
+                emit(p_m, p_out, MOTION_OP_STOP, 0U, 0U);
                 p_out->log = "paused";
             }
             break;

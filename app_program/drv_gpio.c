@@ -28,7 +28,6 @@ hal_reg32 (uint32_t addr)
 #define HAL_FUNC_SIO (5UL)
 
 #define HAL_PADS_BANK0    (0x4001C000UL)
-#define HAL_PAD_OD        (1UL << 7)
 #define HAL_PAD_IE        (1UL << 6)
 #define HAL_PAD_DRIVE_4MA (1UL << 4)
 #define HAL_PAD_PUE       (1UL << 3)
@@ -379,12 +378,6 @@ hal_pwm_set (uint32_t pin, uint32_t level)
             ((*hal_pwm_cc(slice)) & 0xFFFF0000UL) | (level & 0xFFFFUL);
     }
     EI(intsts);
-}
-
-void
-hal_pwm_release (uint32_t pin, bool b_level)
-{
-    hal_gpio_output(pin, b_level);
 }
 
 /*** end of file ***/

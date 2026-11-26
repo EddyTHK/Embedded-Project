@@ -178,9 +178,6 @@ typedef uint16_t car_fault_t;
 #define CAR_US_NO_ECHO_CM    (511UL) /* sentinel: no echo / out of range */
 #define CAR_HUMP_MAX_MM      (254UL)
 #define CAR_HUMP_INVALID_MM  (255UL) /* sentinel: no valid estimate      */
-#define CAR_SERVO_MAX_DEG    (180UL)
-#define CAR_CLEARANCE_MAX_CM (255UL)
-#define CAR_BARCODE_CHAR_MAX (43UL) /* Code 39 has 43 data symbols      */
 #define CAR_BARCODE_NONE     (63UL) /* sentinel: nothing decoded        */
 
 #define CAR_SPEED_BITS     CAR_BITS_FOR(CAR_SPEED_MAX_MM_S)   /* 10 */
@@ -188,8 +185,6 @@ typedef uint16_t car_fault_t;
 #define CAR_ANGLE_BITS     CAR_BITS_FOR(CAR_ANGLE_MAX_DEG)    /*  9 */
 #define CAR_US_BITS        CAR_BITS_FOR(CAR_US_NO_ECHO_CM)    /*  9 */
 #define CAR_HUMP_BITS      CAR_BITS_FOR(CAR_HUMP_INVALID_MM)  /*  8 */
-#define CAR_SERVO_BITS     CAR_BITS_FOR(CAR_SERVO_MAX_DEG)    /*  8 */
-#define CAR_CLEARANCE_BITS CAR_BITS_FOR(CAR_CLEARANCE_MAX_CM) /*  8 */
 #define CAR_BARCODE_BITS   CAR_BITS_FOR(CAR_BARCODE_NONE)     /*  6 */
 
 /* ======================================================================== */

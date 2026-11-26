@@ -914,7 +914,7 @@ static int drive_hump(double H, double L, double v, bool stop_midway, uint8_t * 
     *saw_complete_valid = false;
     for (k = 0; k < TERRAIN_CAL_SAMPLES; k++)        /* calibrate at rest */
     {
-        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, 0, false, 0, 0, 20 };
+        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, false, 0, 0, 20 };
         (void)terrain_step(&t, &in, ev);
     }
     for (k = 0; k < 520; k++)
@@ -981,7 +981,7 @@ static int heading_run(terrain_t * t, double rate_dps, int samples, double * p_d
         terrain_in_t in = { 0, 0, 1000,
                             (int16_t)(120 + g_field * cos(a) + (rand() % 81 - 40)),
                             (int16_t)(-60 + g_field * sin(a) + (rand() % 81 - 40)),
-                            0, true, 0, 0, 20 };
+                            true, 0, 0, 20 };
         int n = terrain_step(t, &in, ev);
         for (e = 0; e < n; e++) { *p_turning_events += (ev[e].evt == TERRAIN_EVT_TURNING); }
         *p_deg += rate_dps * 0.02;
@@ -1048,7 +1048,7 @@ static int push_hump(double H, double L, bool * p_ok, int * p_disc)
     *p_disc = 0;
     for (k = 0; k < TERRAIN_CAL_SAMPLES; k++)
     {
-        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, 0, false, 0, 0, 20 };
+        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, false, 0, 0, 20 };
         (void)terrain_step(&t, &in, ev);
     }
     for (k = 0; (k < 4000) && (x < L + 150.0); k++)
@@ -1114,7 +1114,7 @@ static int two_contact_hump(double H, double Lb, int32_t W, int * p_path, int * 
     terrain_init(&t, &c);
     for (k = 0; k < TERRAIN_CAL_SAMPLES; k++)
     {
-        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, 0, false, 0, 0, 20 };
+        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, false, 0, 0, 20 };
         (void)terrain_step(&t, &in, ev);
     }
     for (k = 0; (k < 3000) && (x < Lb + 150.0); k++)
@@ -1176,7 +1176,7 @@ static int one_side_hump(double H, double Lb, int32_t W, int32_t T, bool axle_fr
     terrain_init(&t, &c);
     for (k = 0; k < TERRAIN_CAL_SAMPLES; k++)
     {
-        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, 0, false, 0, 0, 20 };
+        terrain_in_t in = { 0, 0, (int16_t)g, 0, 0, false, 0, 0, 20 };
         (void)terrain_step(&t, &in, ev);
     }
     for (k = 0; (k < 3000) && (x < Lb + 150.0); k++)
@@ -1319,7 +1319,7 @@ static void feed_still(terrain_t * t, double pitch_deg, int samples, int32_t ds_
     {
         double th = pitch_deg * PI / 180.0;
         terrain_in_t in = { (int16_t)(500 * sin(th) + (k % 3) - 1), (int16_t)((k % 5) - 2),
-                            (int16_t)(500 * cos(th)), 0, 0, 0, false, ds_q8, 0, 20 };
+                            (int16_t)(500 * cos(th)), 0, 0, false, ds_q8, 0, 20 };
         (void)terrain_step(t, &in, ev);
     }
 }
@@ -1378,7 +1378,7 @@ static void lift_calibrate(terrain_t * t, int axis)
     terrain_init(t, &c);
     for (k = 0; k < TERRAIN_CAL_SAMPLES + 5; k++)
     {
-        terrain_in_t in = { 0, 0, 0, 0, 0, 0, false, 0, 0, 20 };
+        terrain_in_t in = { 0, 0, 0, 0, 0, false, 0, 0, 20 };
         if (axis == 0) { in.ax = 1000; }
         else if (axis == 1) { in.ay = 1000; }
         else { in.az = 1000; }
@@ -1403,7 +1403,7 @@ static int lift_run(terrain_t * t, int axis, lift_fn_t f, double const * p,
         up += lift_noise(noise_mg);
         {
             int16_t g = (int16_t)lround(1000.0 + up);
-            terrain_in_t in = { 0, 0, 0, 0, 0, 0, false, 0, 0, 20 };
+            terrain_in_t in = { 0, 0, 0, 0, 0, false, 0, 0, 20 };
             if (axis == 0) { in.ax = g; } else { in.az = g; }
             n = terrain_step(t, &in, ev);
         }
@@ -1644,7 +1644,7 @@ static void test_relevel(void)
         feed_still(&t, 0.0, TERRAIN_CAL_SAMPLES + 10, 0);
         t.state = TERRAIN_HUMP_ASCENT;
         {
-            terrain_in_t in = { 0, 0, -500, 0, 0, 0, false, 256, 0, 20 };
+            terrain_in_t in = { 0, 0, -500, 0, 0, false, 256, 0, 20 };
             for (k = 0; k < 30; k++)          /* inverted during ascent */
             {
                 n = terrain_step(&t, &in, ev);
@@ -1726,14 +1726,14 @@ static void test_v20_rock(void)
     terrain_init(&t, &c);
     for (k = 0; k < TERRAIN_CAL_SAMPLES + 20; k++)
     {
-        terrain_in_t in = { 0, 0, 1000, 0, 0, 0, false, 256, 0, 20 };
+        terrain_in_t in = { 0, 0, 1000, 0, 0, false, 256, 0, 20 };
         (void)terrain_step(&t, &in, ev);
     }
     for (k = 0; k < 400; k++)
     {
         int ph = k % 100;           /* every 2 s: a 0.5 s lean of up to 4.6 deg raw */
         double r = (ph < 25) ? 4.6 * sin(PI * ph / 25.0) * PI / 180.0 : 0.0;
-        terrain_in_t in = { 0, (int16_t)(-1000 * sin(r)), (int16_t)(1000 * cos(r)), 0, 0, 0, false, 256, 0, 20 };
+        terrain_in_t in = { 0, (int16_t)(-1000 * sin(r)), (int16_t)(1000 * cos(r)), 0, 0, false, 256, 0, 20 };
         int n = terrain_step(&t, &in, ev);
         for (e = 0; e < n; e++)
         {
@@ -1768,7 +1768,7 @@ static void test_v19(void)
     terrain_init(&t, &c);
     for (k = 0; k < TERRAIN_CAL_SAMPLES + 20; k++)
     {
-        terrain_in_t in = { 0, 0, 1000, 0, 0, 0, false, 512, 0, 20 };
+        terrain_in_t in = { 0, 0, 1000, 0, 0, false, 512, 0, 20 };
         (void)terrain_step(&t, &in, ev);
     }
     for (k = 0; k < 120; k++)                       /* lifted and tipped ~50 deg */
@@ -1776,7 +1776,7 @@ static void test_v19(void)
         double a = (k < 60) ? (k / 60.0) * 50.0 : ((120 - k) / 60.0) * 50.0;
         double r = a * PI / 180.0;
         terrain_in_t in = { (int16_t)(1000 * sin(r)), (int16_t)(1000 * sin(r)), (int16_t)(1000 * cos(r) * cos(r)),
-                            0, 0, 0, false, 512, 0, 20 };
+                            0, 0, false, 512, 0, 20 };
         int n = terrain_step(&t, &in, ev);
         for (e = 0; e < n; e++)
         {
@@ -1785,7 +1785,7 @@ static void test_v19(void)
     }
     for (k = 0; k < 40; k++)
     {
-        terrain_in_t in = { 0, 0, 1000, 0, 0, 0, false, 512, 0, 20 };
+        terrain_in_t in = { 0, 0, 1000, 0, 0, false, 512, 0, 20 };
         int n = terrain_step(&t, &in, ev);
         for (e = 0; e < n; e++)
         {
@@ -2214,7 +2214,10 @@ static void test_obstacle(void)
 /* ============================================ mission scenarios */
 static mission_cfg_t mcfg_m(void)
 {
-    mission_cfg_t c = { 150, 110, 80, 60, 8000, 40, 2, false, 0, 500, 400, 150, 60 };
+    mission_cfg_t c = { .cruise = 150, .turn_speed = 110, .search_speed = 80,
+                        .junction_to_axle_mm = 60, .recovery_ms = 8000,
+                        .sweep_deg = 40, .max_retries = 2,
+                        .junction_dwell_ms = 500, .barcode_speed = 60 };
     return c;
 }
 

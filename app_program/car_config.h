@@ -72,9 +72,6 @@
 /* 2026-11-11 turn test: 4 x 90 right came out ~345 deg -> 170 x 360 / 345
  * (v20.63: 170) */
 #define CAR_TURN_SCALE_R_PCT (177)
-/* turn test 2026-10-30: 4 x 90 right came out ~325 deg (35 short) -> 100 x 360
- * / 325 */
-#define CAR_TURN_SCALE_R_PCT_OLD (111)
 /* Quadrature counts per WHEEL revolution, all 4 edges of A and B.
  * Measure with the encoder test mode (hold button GP21 at power-up, turn a
  * wheel 10 times by hand, divide the printed count by 10).                */
@@ -175,7 +172,6 @@ _Static_assert((CAR_BARCODE_BLACK_LEVEL == 0) || (CAR_BARCODE_BLACK_LEVEL == 1),
 #define CAR_BARCODE_STOP_GAP_MM CAR_MM(2)
 /* bound incomplete capture lifetime */
 #define CAR_BARCODE_CAPTURE_MAX_MS (30000U)
-#define CAR_BARCODE_DEBOUNCE_US    (300) /* legacy; runtime uses BC2 sampler */
 
 /* ======================================================================== */
 /* IMU / terrain (PROVISIONAL)                                               */
@@ -298,7 +294,6 @@ _Static_assert((CAR_LIFT_MIN_MG > 0) && (CAR_LIFT_MAX_MG > CAR_LIFT_MIN_MG),
 /* 2026-11-11 14:01 team: left bypass too wide (was 100); 50 is the least the
  * bypass simulator clears with spin errors */
 #define CAR_BYPASS_EXTRA_LEFT_MM (100)
-#define CAR_SERVO_SETTLE_MS      (150)
 /* 2026-11-11 13:02 team: look less far out to the sides - the stiff sensor
  * wires pull hardest at the ends of the sweep.  50..130 (+-40 deg) in 20-deg
  * coarse steps (50 70 90 110 130); edges still bisected to 1 deg.  A box
@@ -385,23 +380,10 @@ _Static_assert((CAR_LIFT_MIN_MG > 0) && (CAR_LIFT_MAX_MG > CAR_LIFT_MIN_MG),
 /* diagonal back, angle to the line (2026-11-18 21:13 team: shallower, more room
  * at the box's back corner; was 60) */
 #define CAR_TRAP_BACK_DEG (45)
-/* assumed longest box (not measured); v20.58 team: back sooner (was 300) */
-#define CAR_TRAP_BOX_DEPTH_MM (250)
-/* v20.65 15:13 video: car met the line right at the box's back wall and its
- * tail swung into the box on the final turn parallel - come back further behind
- * it (v20.64: 110) */
-#define CAR_TRAP_PAST_L_MM (100)
-/* v20.66 15:19 video: final turn onto the line came up short - turn this much
- * more */
-#define CAR_REJOIN_EXTRA_DEG (12)
 /* right bypass; 2026-11-11 14:28 team: same as the left (was 6) */
 #define CAR_TRAP_ALONG_AWAY_DEG (2)
 /* 2026-11-11 14:01 team: left bypass too wide - less drift outwards (was 6) */
 #define CAR_TRAP_ALONG_AWAY_L_DEG (2)
-/* clear of the box back before turning back; v20.58 (was 250) - simulated clear
- * with spins +-15 % off */
-#define CAR_TRAP_PAST_MM     (150)
-#define CAR_TRAP_MIN_PASS_MM (100)
 /* 2026-11-11 15:50 team: while driving alongside the box, turn the sensor
  * towards it to find its back end (its depth) instead of assuming a box
  * depth: turn back once the side echo has gone (+ clearance), or keep
@@ -564,8 +546,6 @@ _Static_assert((CAR_LIFT_MIN_MG > 0) && (CAR_LIFT_MAX_MG > CAR_LIFT_MIN_MG),
 #define CAR_ARC_TRACK_SCALE_PCT (125)
 /* coarse 15-deg sweep + 3-deg edges, single pings, ~1.3 s */
 #define CAR_SCAN_FAST (1U)
-/* (v20.30 sweep; kept for the bench model) */
-#define CAR_SCAN_SWEEP_STEP_DEG (3)
 #define CAR_SCAN_SWEEP_STEP_MS  (60) /* HC-SR04 needs >= 60 ms between pings */
 /* v20.36 team: slower, more accurate scan - edges found by bisection to
  * 1 deg with a median of 3 pings each, gentler servo, settle first.     */
@@ -601,10 +581,6 @@ _Static_assert((CAR_LIFT_MIN_MG > 0) && (CAR_LIFT_MAX_MG > CAR_LIFT_MIN_MG),
 /* obstacle rejoin creep (was CAR_JUNCTION_TO_AXLE_MM in v20.90) */
 #define CAR_REJOIN_CREEP_MM   (60)
 #define CAR_JUNCTION_DWELL_MS (500) /* visible stop at the junction  */
-/* legacy setting; never turn by distance */
-#define CAR_JUNCTION_SEARCH_MM CAR_MM(400)
-/* junction passed just before decode */
-#define CAR_JUNCTION_LATE_MM         CAR_MM(150)
 #define CAR_JUNCTION_CONFIRM_SAMPLES (8)
 #define CAR_JUNCTION_REARM_SAMPLES   (20)
 #define CAR_JUNCTION_APPROACH_MS     (300)

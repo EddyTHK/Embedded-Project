@@ -300,7 +300,6 @@ imu_task (INT stacd, void * p_exinf)
         terrain_in.mag_ok = lsm303_read_mag(&x_val, &y_val, &z_val);
         terrain_in.mx     = imu_axis_fwd(x_val, y_val, z_val);
         terrain_in.my     = imu_axis_left(x_val, y_val, z_val);
-        terrain_in.mz     = imu_axis_up(x_val, y_val, z_val);
         /* Cast: constant fits int32_t. */
         terrain_in.dt_ms = (int32_t)CAR_PERIOD_IMU_MS;
 
