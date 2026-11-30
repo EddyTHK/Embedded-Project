@@ -224,12 +224,6 @@ The layout and naming fixes leave the firmware byte-identical.
 Details with file and line: [docs/BARR_C_COMPLIANCE.md](docs/BARR_C_COMPLIANCE.md)
 and `testing/barrc/logs/2026-11-24_barrc_check.txt`.
 
-## Not yet verified on the car
-
-- A full course run with this firmware: barcode turns using a mapping sent from the
-  dashboard, an obstacle bypass, a hump, and telemetry on the dashboard.
-- Motor, encoder and line-sensor calibration on the floor.
-
 ## Windows: compiler temporary directory
 
 If a build reports `Cannot create temporary file` under `C:/WINDOWS`, set a
